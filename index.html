@@ -1908,6 +1908,51 @@
             margin-bottom: 14px;
         }
 
+        .student-entry-card {
+            max-width: 480px;
+            border-color: #2563eb;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .student-entry-header {
+            background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+            color: #ffffff;
+            padding: 18px 22px;
+        }
+
+        .student-entry-body {
+            padding: 20px 22px;
+        }
+
+        .student-field-group {
+            margin-bottom: 12px;
+        }
+
+        .student-field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 900;
+            color: #1e3a8a;
+            margin-bottom: 5px;
+        }
+
+        .home-student-strip {
+            width: 100%;
+            max-width: 1080px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 3px solid #93c5fd;
+            border-radius: 20px;
+            padding: 12px 18px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
         .yt-gate-footer {
             background: #f8fafc;
             border-top: 1.5px solid #e2e8f0;
@@ -1923,6 +1968,9 @@
         .lb-modal-shell {
             max-width: 780px;
             padding: 0;
+            display: flex;
+            flex-direction: column;
+            max-height: 92vh;
             overflow: hidden;
             border-color: #f59e0b;
             background: linear-gradient(180deg, #fffbeb 0%, #ffffff 34%);
@@ -1992,6 +2040,28 @@
 
         .lb-body-pad {
             padding: 16px 22px 22px;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .lb-table-scroll-wrap {
+            max-height: 54vh;
+            overflow-y: auto;
+            border: 1.5px solid #fde68a;
+            border-radius: 14px;
+            background: #ffffff;
+        }
+
+        .lb-table-scroll-wrap .leaderboard-table {
+            margin-top: 0;
+        }
+
+        .lb-table-scroll-wrap .leaderboard-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            box-shadow: 0 1px 0 #fcd34d;
         }
 
         .souvenir-filter-row {
@@ -2133,6 +2203,28 @@
         </header>
 
         <main class="home-main">
+            <div id="home-student-summary-bar" class="home-student-strip">
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <span style="font-size:26px;">🎓</span>
+                    <div>
+                        <div style="font-size:15px; font-weight:900; color:#0f172a;">
+                            Học sinh: <span id="home-stu-name" style="color:#1d4ed8;">---</span>
+                            <span style="font-size:13px; color:#475569; font-weight:800;"> • Tuổi: <span id="home-stu-age">-</span> • Nơi ở: <span id="home-stu-address">-</span></span>
+                        </div>
+                        <div style="font-size:12px; color:#059669; font-weight:800; margin-top:2px;">
+                            ✓ Điểm được cộng dồn tự động khi đăng nhập lại đúng họ tên này.
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span class="lb-points-pill" style="background:#fef9c3; color:#854d0e; border-color:#facc15;">
+                        ⭐ Điểm tích lũy: <strong id="home-stu-points">0</strong>
+                    </span>
+                    <button type="button" id="btn-change-student-info" class="btn-ime-method btn-press" style="background:#eff6ff; border-color:#93c5fd; color:#1d4ed8;">
+                        ✏️ Đổi / Nhập học sinh
+                    </button>
+                </div>
+            </div>
             <div class="home-cards-grid">
                 <!-- Thẻ 1: Mưa Chữ Luyện Gõ -->
                 <section class="mode-card typing-theme">
@@ -2756,9 +2848,12 @@
 
             <!-- Tab 1: Bảng Vàng Quán Quân -->
             <div id="lb-panel-rank" class="lb-body-pad">
-                <p style="font-size: 13px; color: #64748b; font-weight: 700; margin-bottom: 10px;">
-                    Xếp hạng: Nhiều Cúp nhất → Điểm cao nhất → Thời gian ngắn nhất.
-                </p>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                    <p style="font-size: 13px; color: #64748b; font-weight: 700; margin: 0;">
+                        Hiển thị Top 20 học sinh có số điểm cao nhất (Điểm cao nhất → Nhiều Cúp nhất → Thời gian ngắn nhất).
+                    </p>
+                    <span id="lb-top-count-label" style="font-size:12px; font-weight:900; color:#b45309; background:#fef3c7; padding:3px 10px; border-radius:999px;">Top 20</span>
+                </div>
 
                 <div class="sync-config-box hidden">
                     <div style="font-size: 12.5px; font-weight: 900; color: #1e3a8a; margin-bottom: 6px;">
@@ -2773,18 +2868,20 @@
                     </div>
                 </div>
 
-                <table class="leaderboard-table">
-                    <thead>
-                        <tr>
-                            <th>Hạng</th>
-                            <th>Học sinh / Lớp</th>
-                            <th>Số Cúp</th>
-                            <th>Điểm</th>
-                            <th>Thời gian</th>
-                        </tr>
-                    </thead>
-                    <tbody id="leaderboard-tbody"></tbody>
-                </table>
+                <div class="lb-table-scroll-wrap">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Hạng</th>
+                                <th>Học sinh / Lớp</th>
+                                <th>Số Cúp</th>
+                                <th>Điểm</th>
+                                <th>Thời gian</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-tbody"></tbody>
+                    </table>
+                </div>
 
                 <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
                     <button type="button" id="btn-reset-progress" style="padding:10px 14px; border:1.5px solid #fecdd3; background:#fff1f2; color:#be123c; border-radius:12px; font-weight:800; font-size:13px;" class="btn-press">
@@ -2799,15 +2896,15 @@
             <!-- Tab 2: Cúp Lưu Niệm & Đổi Quà Bằng Điểm -->
             <div id="lb-panel-shop" class="lb-body-pad hidden">
                 <div style="background:#f0fdf4; border:2px solid #86efac; border-radius:16px; padding:12px 14px; margin-bottom:12px;">
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; flex-wrap:wrap;">
-                        <div>
-                            <label for="inp-souvenir-student-name" style="display:block; font-size:12px; font-weight:900; color:#166534; margin-bottom:4px;">🎓 Tên học sinh in trên Cúp / Quà:</label>
-                            <input type="text" id="inp-souvenir-student-name" class="name-input" style="width:100%; padding:8px 12px; font-size:13px;" placeholder="Ví dụ: Nguyễn Minh Anh - 3A">
-                        </div>
-                        <div>
-                            <label for="inp-souvenir-wish" style="display:block; font-size:12px; font-weight:900; color:#166534; margin-bottom:4px;">💌 Lời chúc động viên trên hình tải về:</label>
-                            <input type="text" id="inp-souvenir-wish" class="name-input" style="width:100%; padding:8px 12px; font-size:13px;" value="Chúc em luôn chăm ngoan, học giỏi và chinh phục đỉnh cao Tin học!">
-                        </div>
+                    <div>
+                        <label for="inp-souvenir-student-name" style="display:block; font-size:12.5px; font-weight:900; color:#166534; margin-bottom:5px;">🎓 Họ tên in trên Giấy khen / Quà (nhập bất kỳ tên gì):</label>
+                        <input type="text" id="inp-souvenir-student-name" class="name-input" autocomplete="off" style="width:100%; padding:9px 12px; font-size:13.5px;" placeholder="Nhập bất kỳ tên gì để in lên giấy khen (mặc định lấy tên đã đăng nhập)...">
+                    </div>
+                    <div id="souvenir-verify-status" style="margin-top:8px; font-size:12.5px; font-weight:800; color:#0369a1;">
+                        ℹ️ Điểm đổi quà sẽ tính và trừ vào tài khoản đang đăng nhập.
+                    </div>
+                    <div id="souvenir-random-wish-banner" style="margin-top:8px; background:#fffbeb; border:1.5px dashed #f59e0b; border-radius:12px; padding:8px 12px; font-size:12.5px; font-weight:800; color:#92400e;">
+                        💌 Khi đổi quà, hệ thống sẽ tự động tặng ngẫu nhiên lời chúc động viên tương xứng với giá trị điểm của món quà (điểm càng cao lời chúc càng ý nghĩa và rực rỡ)!
                     </div>
                 </div>
 
@@ -2941,7 +3038,8 @@
                     Em đã xem đủ thời gian video! Hãy nhập <strong>Họ và tên</strong> (và lớp) để ghi nhận vào <strong>Bảng Vàng Quán Quân</strong> rồi bắt đầu chơi ngay.
                 </p>
                 <label for="inp-post-yt-student-name" style="display: block; font-size: 12.5px; font-weight: 900; color: #1e3a8a; margin-bottom: 6px;">Họ và tên học sinh *</label>
-                <input type="text" id="inp-post-yt-student-name" class="name-input" style="width: 100%; margin-bottom: 12px;" placeholder="Ví dụ: Nguyễn Minh Anh - 3A">
+                <input type="text" id="inp-post-yt-student-name" class="name-input" autocomplete="off" style="width: 100%; margin-bottom: 6px;" placeholder="Ví dụ: Nguyễn Minh Anh - 3A">
+                <div id="post-yt-name-status" style="font-size: 12.5px; font-weight: 800; color: #0369a1; min-height: 18px; margin-bottom: 10px;"></div>
                 <div id="post-yt-recent-chips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;"></div>
                 <div style="display: flex; gap: 10px;">
                     <button type="button" id="btn-post-yt-save-only" class="btn-save-score btn-press" style="background: #f59e0b; flex: 1;">💾 Lưu thành tích</button>
@@ -3002,6 +3100,37 @@
             </div>
 
             <div id="admin-tab-body"></div>
+        </div>
+    </div>
+
+        <!-- Modal 0: Khung nhập thông tin học sinh khi vào trang web -->
+    <div id="modal-student-entry" class="modal-backdrop hidden" style="z-index: 140;">
+        <div class="modal-card student-entry-card">
+            <div class="student-entry-header">
+                <h3 style="font-size: 20px; font-weight: 900; margin: 0;">🎓 Thông Tin Học Sinh Vào Học</h3>
+                <div style="font-size: 12.5px; opacity: 0.94; font-weight: 700; margin-top: 3px;">
+                    Nhập đầy đủ Họ tên, Tuổi, Nơi ở để hiển thị trên Giấy khen &amp; cộng dồn điểm!
+                </div>
+            </div>
+            <div class="student-entry-body">
+                <div class="student-field-group">
+                    <label for="inp-entry-name" class="student-field-label">Họ và tên học sinh *</label>
+                    <input type="text" id="inp-entry-name" class="name-input" autocomplete="off" style="width:100%;" placeholder="Ví dụ: Nguyễn Minh Anh">
+                </div>
+                <div class="student-field-group">
+                    <label for="inp-entry-age" class="student-field-label">Tuổi (không bắt buộc)</label>
+                    <input type="number" id="inp-entry-age" class="name-input" min="1" max="99" style="width:100%;" placeholder="Ví dụ: 8 (có thể bỏ trống)">
+                </div>
+                <div class="student-field-group">
+                    <label for="inp-entry-address" class="student-field-label">Nơi ở / Địa chỉ (không bắt buộc)</label>
+                    <input type="text" id="inp-entry-address" class="name-input" autocomplete="off" style="width:100%;" placeholder="Ví dụ: Phường Bạc Liêu, Cà Mau (có thể bỏ trống)">
+                </div>
+                <div id="entry-student-status" style="font-size:12.5px; font-weight:800; color:#0369a1; min-height:20px; margin-bottom:10px;"></div>
+                <div id="entry-recent-profiles" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;"></div>
+                <button type="button" id="btn-submit-student-entry" class="btn-next-level-main btn-press">
+                    VÀO MÀN HÌNH CÁC GAME ▶
+                </button>
+            </div>
         </div>
     </div>
 
@@ -3851,6 +3980,8 @@
             var STORAGE_PLAYER_KEY = 'vhth_kien_player_v5';
             var STORAGE_MOUSE_KEY = 'vhth_kien_mouse_v5';
             var STORAGE_EXTRA_KEY = 'vhth_kien_extra_v5';
+            var STORAGE_PROFILES_KEY = 'vhth_kien_profiles_v1';
+            var studentProfiles = {};
             var STORAGE_FB_URL_KEY = 'vhth_kien_firebase_url';
             var STORAGE_CONTENT_KEY = 'vhth_kien_custom_content_v1';
             var STORAGE_ADMIN_PASS_KEY = 'vhth_kien_admin_pass_v1';
@@ -3858,8 +3989,13 @@
             var STORAGE_YT_SEC_KEY = 'vhth_kien_yt_sec_v1';
             var DEFAULT_YT_GATE_URL = 'https://www.youtube.com/watch?v=-jR8tS8aH3E';
 
+            var STORAGE_ENTRY_DONE_KEY = 'vhth_kien_entry_done_v1';
+            var studentEntryCompleted = false;
+
             var playerState = {
-                name: 'Minh An - Lớp 3A',
+                name: '',
+                age: '',
+                address: '',
                 points: 0,
                 trophies: [],
                 levelTimes: {}
@@ -3966,8 +4102,175 @@
                 url: '',
                 connected: false,
                 cloudRows: [],
+                cloudProfiles: {},
                 pollTimer: null
             };
+
+            function normalizeStudentKey(rawName) {
+                return String(rawName || '').trim().replace(/\s+/g, ' ').toLowerCase();
+            }
+
+            function loadStudentProfiles() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_PROFILES_KEY);
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            studentProfiles = parsed;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            function saveStudentProfilesStorage() {
+                try {
+                    localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(studentProfiles));
+                } catch (e) {}
+            }
+
+            function makeFirebaseSafeKey(nameStr) {
+                var safeKey = String(nameStr || '')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/đ/g, 'd')
+                    .replace(/Đ/g, 'D')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]/g, '_');
+                return safeKey || ('hoc_sinh_' + Date.now());
+            }
+
+            function pushProfileToCloud(profileObj) {
+                if (!firebaseSync.url || !profileObj || !profileObj.name) return;
+                try {
+                    var safeKey = makeFirebaseSafeKey(profileObj.name);
+                    fetch(firebaseSync.url + '/vui_hoc_tin_hoc/ho_so_hoc_sinh/' + safeKey + '.json', {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            name: profileObj.name,
+                            age: String(profileObj.age || ''),
+                            address: String(profileObj.address || ''),
+                            points: Number(profileObj.points) || 0,
+                            trophies: Array.isArray(profileObj.trophies) ? profileObj.trophies : [],
+                            levelTimes: profileObj.levelTimes || {},
+                            mouseTrophies: profileObj.mouseTrophies || { move: [], click: [], dblclick: [], drag: [] },
+                            extraTrophies: profileObj.extraTrophies || {},
+                            ownedSouvenirs: Array.isArray(profileObj.ownedSouvenirs) ? profileObj.ownedSouvenirs : [],
+                            updatedAt: Date.now()
+                        })
+                    }).catch(function () {});
+                } catch (e) {}
+            }
+
+            function syncCurrentPlayerToProfile() {
+                var cleanName = (playerState.name || '').trim().replace(/\s+/g, ' ');
+                var norm = normalizeStudentKey(cleanName);
+                if (!norm || norm === 'minh an - lớp 3a') return;
+                var profileObj = {
+                    name: cleanName,
+                    age: String(playerState.age || ''),
+                    address: String(playerState.address || ''),
+                    points: Number(playerState.points) || 0,
+                    trophies: Array.isArray(playerState.trophies) ? playerState.trophies.slice() : [],
+                    levelTimes: cloneDeep(playerState.levelTimes || {}),
+                    mouseTrophies: cloneDeep(mouseTrophies),
+                    extraTrophies: cloneDeep(extraTrophies),
+                    ownedSouvenirs: Array.isArray(ownedSouvenirs) ? cloneDeep(ownedSouvenirs) : [],
+                    updatedAt: Date.now()
+                };
+                studentProfiles[norm] = profileObj;
+                saveStudentProfilesStorage();
+                pushProfileToCloud(profileObj);
+            }
+
+            function findRegisteredStudentByName(rawName) {
+                var norm = normalizeStudentKey(rawName);
+                if (!norm || norm === 'minh an - lớp 3a') return null;
+
+                var found = null;
+
+                // 1. Check local studentProfiles
+                if (studentProfiles[norm]) {
+                    found = cloneDeep(studentProfiles[norm]);
+                }
+
+                // 2. Check cloud profiles
+                if (firebaseSync.cloudProfiles && firebaseSync.cloudProfiles[norm]) {
+                    var cp = firebaseSync.cloudProfiles[norm];
+                    if (!found) {
+                        found = cloneDeep(cp);
+                    } else if ((cp.updatedAt || 0) > (found.updatedAt || 0)) {
+                        found.points = Number(cp.points) || 0;
+                        if (Array.isArray(cp.ownedSouvenirs)) found.ownedSouvenirs = cloneDeep(cp.ownedSouvenirs);
+                    }
+                }
+
+                // 3. Check local leaderboard
+                try {
+                    var bList = JSON.parse(localStorage.getItem(STORAGE_BOARD_KEY) || '[]');
+                    for (var i = 0; i < bList.length; i++) {
+                        if (bList[i] && normalizeStudentKey(bList[i].name) === norm) {
+                            if (!found) {
+                                found = {
+                                    name: String(bList[i].name).trim(),
+                                    points: Number(bList[i].points) || 0,
+                                    trophies: [],
+                                    levelTimes: {},
+                                    mouseTrophies: { move: [], click: [], dblclick: [], drag: [] },
+                                    extraTrophies: {},
+                                    ownedSouvenirs: []
+                                };
+                            } else if ((Number(bList[i].points) || 0) > (Number(found.points) || 0) && !found.updatedAt) {
+                                found.points = Number(bList[i].points) || 0;
+                            }
+                            break;
+                        }
+                    }
+                } catch (e) {}
+
+                // 4. Check cloud leaderboard rows
+                if (Array.isArray(firebaseSync.cloudRows)) {
+                    for (var j = 0; j < firebaseSync.cloudRows.length; j++) {
+                        var cr = firebaseSync.cloudRows[j];
+                        if (cr && normalizeStudentKey(cr.name) === norm) {
+                            if (!found) {
+                                found = {
+                                    name: String(cr.name).trim(),
+                                    points: Number(cr.points) || 0,
+                                    trophies: [],
+                                    levelTimes: {},
+                                    mouseTrophies: { move: [], click: [], dblclick: [], drag: [] },
+                                    extraTrophies: {},
+                                    ownedSouvenirs: []
+                                };
+                            } else if ((Number(cr.points) || 0) > (Number(found.points) || 0) && !found.updatedAt) {
+                                found.points = Number(cr.points) || 0;
+                            }
+                            break;
+                        }
+                    }
+                }
+
+                // 5. Check active playerState in current tab
+                if (normalizeStudentKey(playerState.name) === norm) {
+                    if (!found) {
+                        found = {
+                            name: playerState.name.trim(),
+                            points: Number(playerState.points) || 0,
+                            trophies: playerState.trophies.slice(),
+                            levelTimes: cloneDeep(playerState.levelTimes || {}),
+                            mouseTrophies: cloneDeep(mouseTrophies),
+                            extraTrophies: cloneDeep(extraTrophies),
+                            ownedSouvenirs: cloneDeep(ownedSouvenirs)
+                        };
+                    } else {
+                        found.points = Number(playerState.points) || 0;
+                        found.ownedSouvenirs = cloneDeep(ownedSouvenirs);
+                    }
+                }
+
+                return found;
+            }
 
             function getActiveFirebaseUrl() {
                 var saved = '';
@@ -4032,6 +4335,28 @@
                                 }
                             }
                         }
+                        var cProfs = {};
+                        var hs = rootData && rootData.ho_so_hoc_sinh ? rootData.ho_so_hoc_sinh : null;
+                        if (hs && typeof hs === 'object') {
+                            for (var hk in hs) {
+                                if (hs[hk] && hs[hk].name) {
+                                    var nKey = normalizeStudentKey(hs[hk].name);
+                                    cProfs[nKey] = {
+                                        name: String(hs[hk].name),
+                                        age: String(hs[hk].age || ''),
+                                        address: String(hs[hk].address || ''),
+                                        points: Number(hs[hk].points) || 0,
+                                        trophies: Array.isArray(hs[hk].trophies) ? hs[hk].trophies : [],
+                                        levelTimes: hs[hk].levelTimes || {},
+                                        mouseTrophies: hs[hk].mouseTrophies || { move: [], click: [], dblclick: [], drag: [] },
+                                        extraTrophies: hs[hk].extraTrophies || {},
+                                        ownedSouvenirs: Array.isArray(hs[hk].ownedSouvenirs) ? hs[hk].ownedSouvenirs : [],
+                                        updatedAt: Number(hs[hk].updatedAt) || 0
+                                    };
+                                }
+                            }
+                        }
+                        firebaseSync.cloudProfiles = cProfs;
                         if (rootData && rootData.noi_dung_quan_tri) {
                             mergeRemoteContent(rootData.noi_dung_quan_tri);
                         }
@@ -4133,15 +4458,33 @@
                         rebuildTypingLevelsData();
                     }
 
-                    var pRaw = localStorage.getItem(STORAGE_PLAYER_KEY);
+                    try {
+                        studentEntryCompleted = sessionStorage.getItem('vhth_kien_session_active_v1') === '1';
+                        localStorage.removeItem(STORAGE_ENTRY_DONE_KEY);
+                    } catch (e) {}
+                    if (!studentEntryCompleted) {
+                        try {
+                            localStorage.removeItem(STORAGE_PLAYER_KEY);
+                        } catch (e) {}
+                    }
+                    var pRaw = studentEntryCompleted ? localStorage.getItem(STORAGE_PLAYER_KEY) : null;
                     if (pRaw) {
                         var p = JSON.parse(pRaw);
                         if (p && typeof p === 'object') {
-                            playerState.name = p.name || 'Minh An - Lớp 3A';
+                            playerState.name = p.name || '';
+                            playerState.age = p.age || '';
+                            playerState.address = p.address || '';
                             playerState.points = Number(p.points) || 0;
                             playerState.trophies = Array.isArray(p.trophies) ? p.trophies : [];
                             playerState.levelTimes = p.levelTimes || {};
                         }
+                    } else {
+                        playerState.name = '';
+                        playerState.age = '';
+                        playerState.address = '';
+                        playerState.points = 0;
+                        playerState.trophies = [];
+                        playerState.levelTimes = {};
                     }
                     var mRaw = localStorage.getItem(STORAGE_MOUSE_KEY);
                     if (mRaw) {
@@ -4204,6 +4547,7 @@
                 if (fbUrl) connectFirebaseRealtime(fbUrl);
 
                 loadOwnedSouvenirs();
+                loadStudentProfiles();
                 updateTypingTopStats();
             }
 
@@ -4211,6 +4555,7 @@
                 try {
                     localStorage.setItem(STORAGE_PLAYER_KEY, JSON.stringify(playerState));
                 } catch (e) {}
+                syncCurrentPlayerToProfile();
             }
 
             function saveMouseTrophy(mode, lvl) {
@@ -4280,6 +4625,7 @@
 
                 pushStudentToCloud(record);
                 renderLeaderboard();
+                return true;
             }
 
             function formatSeconds(sec) {
@@ -4294,19 +4640,45 @@
                 if (!tbody) return;
                 tbody.innerHTML = '';
 
+                var mergedMap = {};
+                function addRowToMap(r) {
+                    if (!r || !r.name) return;
+                    var nk = normalizeStudentKey(r.name);
+                    if (!nk) return;
+                    var pts = Number(r.points) || 0;
+                    var cps = Number(r.cups) || 0;
+                    var tm = Number(r.totalTime) || 1;
+                    if (!mergedMap[nk]) {
+                        mergedMap[nk] = { name: String(r.name).trim(), cups: cps, points: pts, totalTime: tm };
+                    } else {
+                        if (pts > mergedMap[nk].points) {
+                            mergedMap[nk].points = pts;
+                            mergedMap[nk].cups = Math.max(mergedMap[nk].cups, cps);
+                            mergedMap[nk].totalTime = tm;
+                        } else if (pts === mergedMap[nk].points && cps > mergedMap[nk].cups) {
+                            mergedMap[nk].cups = cps;
+                        }
+                    }
+                }
+
+                try {
+                    var localList = JSON.parse(localStorage.getItem(STORAGE_BOARD_KEY) || '[]');
+                    for (var li = 0; li < localList.length; li++) addRowToMap(localList[li]);
+                } catch (e) {}
+
+                if (firebaseSync.connected && Array.isArray(firebaseSync.cloudRows)) {
+                    for (var ci = 0; ci < firebaseSync.cloudRows.length; ci++) addRowToMap(firebaseSync.cloudRows[ci]);
+                }
+
                 var list = [];
-                if (firebaseSync.connected && firebaseSync.cloudRows.length > 0) {
-                    list = firebaseSync.cloudRows.slice();
-                } else {
-                    try {
-                        list = JSON.parse(localStorage.getItem(STORAGE_BOARD_KEY) || '[]');
-                    } catch (e) {}
+                for (var key in mergedMap) {
+                    list.push(mergedMap[key]);
                 }
 
                 list.sort(function (a, b) {
-                    if (b.cups !== a.cups) return b.cups - a.cups;
-                    if (b.points !== a.points) return b.points - a.points;
-                    return a.totalTime - b.totalTime;
+                    if ((b.points || 0) !== (a.points || 0)) return (b.points || 0) - (a.points || 0);
+                    if ((b.cups || 0) !== (a.cups || 0)) return (b.cups || 0) - (a.cups || 0);
+                    return (a.totalTime || 999999) - (b.totalTime || 999999);
                 });
 
                 if (list.length === 0) {
@@ -4315,6 +4687,10 @@
                 }
 
                 var topList = list.slice(0, 20);
+                var countLbl = byId('lb-top-count-label');
+                if (countLbl) {
+                    countLbl.textContent = 'Đang hiện ' + topList.length + '/20 học sinh (Cuộn xuống để xem đủ)';
+                }
                 for (var i = 0; i < topList.length; i++) {
                     var row = topList[i];
                     var rankBadge = i === 0 ? '👑 1' : (i === 1 ? '🥈 2' : (i === 2 ? '🥉 3' : String(i + 1)));
@@ -4380,6 +4756,15 @@
                         nextBtn.title = 'Cấp độ sau';
                     }
                 }
+
+                var hName = byId('home-stu-name');
+                var hAge = byId('home-stu-age');
+                var hAddr = byId('home-stu-address');
+                var hPts = byId('home-stu-points');
+                if (hName) hName.textContent = playerState.name || 'Chưa nhập';
+                if (hAge) hAge.textContent = playerState.age ? (playerState.age + ' tuổi') : '---';
+                if (hAddr) hAddr.textContent = playerState.address || '---';
+                if (hPts) hPts.textContent = Number(playerState.points || 0).toLocaleString('vi-VN');
             }
 
             function triggerMiniPraise(earnedPoints, customMsg) {
@@ -7818,15 +8203,16 @@
                     var ytBox = document.createElement('div');
                     ytBox.className = 'admin-section-box';
                     ytBox.innerHTML =
-                        '<div class="admin-section-title">📺 Cấu hình Link Trang Web / Video YouTube khi học sinh bấm chơi</div>' +
+                        '<div class="admin-section-title">📺 Cấu hình Link Trang Web Quảng Cáo &amp; Thời Gian Hiển Thị (0 - 30s)</div>' +
                         '<p style="font-size:13px; color:#475569; margin-bottom:10px; line-height:1.45;">' +
-                            'Khi học sinh bấm vào nút bắt đầu trò chơi trên trang chủ, hệ thống sẽ mở link trang web/YouTube này và đếm ngược đủ số giây cài đặt rồi mới mở màn hình chơi.' +
+                            'Khi học sinh bấm vào chơi game, trang web quảng cáo theo link này sẽ mở ra và đếm ngược từ <strong>0 đến 30 giây</strong> (do quản trị đặt). Hết thời gian mới hiển thị nút bấm để học sinh vào chơi game.' +
                         '</p>' +
                         '<div class="admin-form-row">' +
-                            '<input type="url" id="adm-yt-url" class="admin-input" style="flex:2; min-width:240px;" value="' + ytCfg.url.replace(/"/g, '&quot;') + '" placeholder="https://www.youtube.com/watch?v=...">' +
-                            '<input type="number" id="adm-yt-sec" class="admin-input" style="width:130px;" min="3" max="120" value="' + ytCfg.sec + '" title="Số giây hiển thị (giây)">' +
+                            '<input type="url" id="adm-yt-url" class="admin-input" style="flex:2; min-width:240px;" value="' + ytCfg.url.replace(/"/g, '&quot;') + '" placeholder="https://...">' +
+                            '<input type="number" id="adm-yt-sec" class="admin-input" style="width:140px;" min="0" max="30" value="' + ytCfg.sec + '" title="Thời gian hiển thị (0 - 30 giây)">' +
                             '<button type="button" id="btn-adm-save-yt" class="btn-save-score btn-press" style="background:#e11d48;">💾 Lưu cấu hình</button>' +
                         '</div>' +
+                        '<div style="font-size:12px; color:#64748b; font-weight:700; margin-bottom:6px;">Nhập số giây trong khoảng <strong>0 - 30</strong> giây (nếu nhập lớn hơn 30 sẽ tự giới hạn tối đa 30 giây).</div>' +
                         '<div id="adm-yt-msg" style="font-size:13px; font-weight:800; color:#15803d; min-height:20px;"></div>';
                     body.appendChild(ytBox);
 
@@ -7838,7 +8224,8 @@
                         var msgEl = byId('adm-yt-msg');
                         if (msgEl) {
                             var updated = getYtGateConfig();
-                            msgEl.textContent = '✓ Đã lưu link và thời gian hiển thị ' + updated.sec + ' giây!';
+                            if (byId('adm-yt-sec')) byId('adm-yt-sec').value = String(updated.sec);
+                            msgEl.textContent = '✓ Đã lưu link trang web quảng cáo và thời gian hiển thị ' + updated.sec + ' giây (0 - 30s)!';
                         }
                     });
                 } else if (tab === 'backup') {
@@ -7938,6 +8325,14 @@
                 onAllowCallback: null
             };
 
+            function clampAdSeconds(val) {
+                var n = parseInt(val, 10);
+                if (isNaN(n)) return 10;
+                if (n < 0) return 0;
+                if (n > 30) return 30;
+                return n;
+            }
+
             function getYtGateConfig() {
                 var savedUrl = '';
                 var savedSec = '';
@@ -7945,8 +8340,7 @@
                     savedUrl = localStorage.getItem(STORAGE_YT_URL_KEY) || '';
                     savedSec = localStorage.getItem(STORAGE_YT_SEC_KEY) || '';
                 } catch (e) {}
-                var sec = parseInt(savedSec, 10);
-                if (isNaN(sec) || sec < 3) sec = 10;
+                var sec = savedSec === '' ? 10 : clampAdSeconds(savedSec);
                 return {
                     url: (savedUrl || DEFAULT_YT_GATE_URL).trim(),
                     sec: sec
@@ -7955,8 +8349,7 @@
 
             function saveYtGateConfig(url, sec) {
                 var cleanUrl = (url || '').trim() || DEFAULT_YT_GATE_URL;
-                var cleanSec = parseInt(sec, 10);
-                if (isNaN(cleanSec) || cleanSec < 3) cleanSec = 10;
+                var cleanSec = clampAdSeconds(sec);
                 try {
                     localStorage.setItem(STORAGE_YT_URL_KEY, cleanUrl);
                     localStorage.setItem(STORAGE_YT_SEC_KEY, String(cleanSec));
@@ -8026,14 +8419,22 @@
                 }
             }
 
+            function unlockYtContinueButton() {
+                if (ytGateState.timerId) {
+                    clearInterval(ytGateState.timerId);
+                    ytGateState.timerId = null;
+                }
+                ytGateState.active = false;
+                updateYtGateLabels(0);
+                var nowBtn = byId('btn-yt-continue-now');
+                if (nowBtn) nowBtn.classList.remove('hidden');
+            }
+
             function finishYtGateAndProceed() {
                 if (ytGateState.completed) return;
                 ytGateState.completed = true;
                 ytGateState.active = false;
                 cleanupYtGate();
-
-                var nowBtn = byId('btn-yt-continue-now');
-                if (nowBtn) nowBtn.classList.remove('hidden');
 
                 try {
                     if (ytGateState.popupWin && !ytGateState.popupWin.closed) {
@@ -8045,11 +8446,61 @@
                 if (modal) modal.classList.add('hidden');
 
                 var cb = ytGateState.onAllowCallback;
-                var actLabel = (byId('yt-gate-target-label') && byId('yt-gate-target-label').textContent) || 'Trò chơi học tập';
                 ytGateState.onAllowCallback = null;
-                openPostYtNameModal(actLabel, cb);
+                if (typeof cb === 'function') cb();
             }
 
+            function runWithYtGate(activityLabel, onAllowCallback) {
+                var cfg = getYtGateConfig();
+                if (!cfg.url) {
+                    if (typeof onAllowCallback === 'function') onAllowCallback();
+                    return;
+                }
+
+                cleanupYtGate();
+                ytGateState.active = true;
+                ytGateState.completed = false;
+                ytGateState.openedAt = Date.now();
+                ytGateState.requiredSec = clampAdSeconds(cfg.sec);
+                ytGateState.onAllowCallback = onAllowCallback;
+
+                var lblEl = byId('yt-gate-target-label');
+                var warnSecEl = byId('yt-gate-warn-sec');
+                var bodySecEl = byId('yt-gate-body-sec');
+                var btnSecEl = byId('yt-gate-btn-sec');
+                var warnBox = byId('yt-gate-early-warn');
+                var nowBtn = byId('btn-yt-continue-now');
+
+                if (lblEl) lblEl.textContent = activityLabel || 'Hoạt động học tập';
+                if (warnSecEl) warnSecEl.textContent = String(ytGateState.requiredSec);
+                if (bodySecEl) bodySecEl.textContent = String(ytGateState.requiredSec) + ' giây';
+                if (btnSecEl) btnSecEl.textContent = String(ytGateState.requiredSec);
+                var reopenLink = byId('btn-yt-reopen');
+                if (reopenLink) reopenLink.href = cfg.url;
+                if (warnBox) warnBox.classList.add('hidden');
+                if (nowBtn) nowBtn.classList.add('hidden');
+                updateYtGateLabels(ytGateState.requiredSec);
+
+                var modal = byId('modal-yt-gate');
+                if (modal) modal.classList.remove('hidden');
+
+                openYtGatePopup(cfg.url);
+
+                if (ytGateState.requiredSec <= 0) {
+                    unlockYtContinueButton();
+                    return;
+                }
+
+                ytGateState.timerId = setInterval(function () {
+                    if (!ytGateState.active || ytGateState.completed) return;
+                    var elapsedSec = Math.floor((Date.now() - ytGateState.openedAt) / 1000);
+                    var rem = Math.max(0, ytGateState.requiredSec - elapsedSec);
+                    updateYtGateLabels(rem);
+                    if (rem <= 0) {
+                        unlockYtContinueButton();
+                    }
+                }, 250);
+            }
             function runWithYtGate(activityLabel, onAllowCallback) {
                 var cfg = getYtGateConfig();
                 if (!cfg.url) {
@@ -8109,15 +8560,111 @@
 
             function getRecentStudentNames() {
                 var names = [];
+                var seen = {};
+                for (var pk in studentProfiles) {
+                    if (studentProfiles[pk] && studentProfiles[pk].name && !seen[pk]) {
+                        seen[pk] = true;
+                        names.push(studentProfiles[pk].name);
+                    }
+                }
                 try {
                     var bList = JSON.parse(localStorage.getItem(STORAGE_BOARD_KEY) || '[]');
                     for (var i = 0; i < bList.length; i++) {
-                        if (bList[i] && bList[i].name && names.indexOf(bList[i].name) === -1) {
-                            names.push(bList[i].name);
+                        if (bList[i] && bList[i].name) {
+                            var nk = normalizeStudentKey(bList[i].name);
+                            if (nk && !seen[nk]) {
+                                seen[nk] = true;
+                                names.push(bList[i].name);
+                            }
                         }
                     }
                 } catch (e) {}
-                return names.slice(0, 5);
+                return names.slice(0, 6);
+            }
+
+            function updatePostYtNameStatusPreview() {
+                var inp = byId('inp-post-yt-student-name');
+                var stEl = byId('post-yt-name-status');
+                if (!stEl) return;
+                var raw = inp ? inp.value.trim().replace(/\s+/g, ' ') : '';
+                if (!raw) {
+                    stEl.style.color = '#0369a1';
+                    stEl.textContent = 'ℹ️ Nhập họ tên của em (Nếu đã từng chơi, hệ thống sẽ giữ nguyên điểm cũ).';
+                    return;
+                }
+                var existing = findRegisteredStudentByName(raw);
+                if (existing) {
+                    stEl.style.color = '#15803d';
+                    stEl.textContent = '✅ Đã tìm thấy "' + existing.name + '" — Giữ nguyên số điểm đang có: ' + (Number(existing.points) || 0).toLocaleString('vi-VN') + ' điểm!';
+                } else {
+                    stEl.style.color = '#2563eb';
+                    stEl.textContent = '🆕 Tên học sinh mới "' + raw + '" — Số điểm sẽ bắt đầu từ 0 điểm.';
+                }
+            }
+
+            function applyStudentSessionByName(rawName) {
+                var cleanName = String(rawName || '').trim().replace(/\s+/g, ' ');
+                if (!cleanName) return null;
+
+                // Persist previous player's progress first
+                syncCurrentPlayerToProfile();
+
+                var existing = findRegisteredStudentByName(cleanName);
+                if (existing) {
+                    playerState.name = existing.name;
+                    if (playerState.age) existing.age = playerState.age;
+                    if (playerState.address) existing.address = playerState.address;
+                    playerState.age = existing.age || playerState.age || '';
+                    playerState.address = existing.address || playerState.address || '';
+                    playerState.points = Number(existing.points) || 0;
+                    playerState.trophies = Array.isArray(existing.trophies) ? existing.trophies.slice() : [];
+                    playerState.levelTimes = existing.levelTimes ? cloneDeep(existing.levelTimes) : {};
+                    mouseTrophies = existing.mouseTrophies
+                        ? cloneDeep(existing.mouseTrophies)
+                        : { move: [], click: [], dblclick: [], drag: [] };
+                    var freshExtra = { hardware: [], browser: [], folder: [], shortcut: [], robot: [], safety: [], word: [], ppt: [], aitrain: [], bellquiz: [], fakenews: [], collab: [], promptlab: [], aidetective: [] };
+                    if (existing.extraTrophies && typeof existing.extraTrophies === 'object') {
+                        for (var ek in freshExtra) {
+                            freshExtra[ek] = Array.isArray(existing.extraTrophies[ek]) ? existing.extraTrophies[ek].slice() : [];
+                        }
+                    }
+                    extraTrophies = freshExtra;
+                    ownedSouvenirs = Array.isArray(existing.ownedSouvenirs) ? cloneDeep(existing.ownedSouvenirs) : [];
+                } else {
+                    playerState.name = cleanName;
+                    playerState.points = 0;
+                    playerState.trophies = [];
+                    playerState.levelTimes = {};
+                    mouseTrophies = { move: [], click: [], dblclick: [], drag: [] };
+                    extraTrophies = { hardware: [], browser: [], folder: [], shortcut: [], robot: [], safety: [], word: [], ppt: [], aitrain: [], bellquiz: [], fakenews: [], collab: [], promptlab: [], aidetective: [] };
+                    ownedSouvenirs = [];
+                }
+
+                // Reset active level cursors to match this student's progress
+                typingState.level = getMaxUnlockedTypingLevel();
+                mouseState.levels.move = getMaxUnlockedMouseLevel('move');
+                mouseState.levels.click = getMaxUnlockedMouseLevel('click');
+                mouseState.levels.dblclick = getMaxUnlockedMouseLevel('dblclick');
+                mouseState.levels.drag = getMaxUnlockedMouseLevel('drag');
+                for (var mKey in extraTrophies) {
+                    var maxEx = getMaxUnlockedExtraLevel(mKey);
+                    if (exploreState.levels.hasOwnProperty(mKey)) exploreState.levels[mKey] = maxEx;
+                    if (logicState.levels.hasOwnProperty(mKey)) logicState.levels[mKey] = maxEx;
+                    if (officeState.levels.hasOwnProperty(mKey)) officeState.levels[mKey] = maxEx;
+                    if (aiState.levels.hasOwnProperty(mKey)) aiState.levels[mKey] = maxEx;
+                    if (digcompState.levels.hasOwnProperty(mKey)) digcompState.levels[mKey] = maxEx;
+                    if (aistudioState.levels.hasOwnProperty(mKey)) aistudioState.levels[mKey] = maxEx;
+                }
+
+                try {
+                    localStorage.setItem(STORAGE_MOUSE_KEY, JSON.stringify(mouseTrophies));
+                    localStorage.setItem(STORAGE_EXTRA_KEY, JSON.stringify(extraTrophies));
+                    localStorage.setItem(STORAGE_SOUVENIRS_KEY, JSON.stringify(ownedSouvenirs));
+                } catch (e) {}
+
+                savePlayerStorage();
+                updateTypingTopStats();
+                return playerState.name;
             }
 
             function renderPostYtRecentChips() {
@@ -8136,6 +8683,7 @@
                         chip.textContent = '👤 ' + nm;
                         chip.addEventListener('click', function () {
                             inp.value = nm;
+                            updatePostYtNameStatusPreview();
                             playTone('key');
                         });
                         wrap.appendChild(chip);
@@ -8149,9 +8697,10 @@
                 var inp = byId('inp-post-yt-student-name');
                 if (lbl) lbl.textContent = 'Đã xem xong video • ' + activityLabel;
                 if (inp) {
-                    inp.value = (playerState.name && playerState.name !== 'Minh An - Lớp 3A') ? playerState.name : '';
+                    inp.value = '';
                 }
                 renderPostYtRecentChips();
+                updatePostYtNameStatusPreview();
                 var m = byId('modal-post-yt-name');
                 if (m) m.classList.remove('hidden');
                 if (inp) setTimeout(function () { inp.focus(); }, 60);
@@ -8159,10 +8708,21 @@
 
             function savePostYtStudentAchievement() {
                 var inp = byId('inp-post-yt-student-name');
-                var rawName = inp ? inp.value.trim() : '';
-                var finalName = rawName || playerState.name || 'Học sinh chăm ngoan';
-                if (playerState.points <= 0) playerState.points = 10;
-                saveToLeaderboard(finalName);
+                var rawName = inp ? inp.value.trim().replace(/\s+/g, ' ') : '';
+                if (!rawName) {
+                    var stEl = byId('post-yt-name-status');
+                    if (stEl) {
+                        stEl.style.color = '#dc2626';
+                        stEl.textContent = '⚠️ Em hãy nhập Họ và tên của mình trước khi bắt đầu nhé!';
+                    }
+                    playTone('miss');
+                    if (inp) inp.focus();
+                    return null;
+                }
+                var finalName = applyStudentSessionByName(rawName);
+                if (hasReachedFiveLevelsThreshold()) {
+                    saveToLeaderboard(finalName);
+                }
                 var stuInp = byId('input-student-name');
                 if (stuInp) stuInp.value = finalName;
                 playTone('success');
@@ -8283,6 +8843,7 @@
                 try {
                     localStorage.setItem(STORAGE_SOUVENIRS_KEY, JSON.stringify(ownedSouvenirs));
                 } catch (e) {}
+                syncCurrentPlayerToProfile();
             }
 
             function isSouvenirOwned(itemId) {
@@ -8292,9 +8853,53 @@
                 return false;
             }
 
+            var TIERED_ENCOURAGEMENT_WISHES = {
+                starter: [
+                    'Bước khởi đầu thật đáng khen! Chúc em luôn chăm ngoan, vui học Tin học mỗi ngày!',
+                    'Tuyệt lắm! Tích tiểu thành đại, chúc em ngày càng gõ phím nhanh và luyện chuột khéo léo hơn!',
+                    'Hoan hô tinh thần ham học của em! Chúc em luôn tự tin và đạt thật nhiều điểm cao nhé!',
+                    'Một khởi đầu đầy hứng khởi! Chúc em học tập thật vui và sớm chinh phục nhiều cấp độ mới!',
+                    'Chúc em luôn giữ vững sự chăm chỉ, kiên trì để gặt hái thêm nhiều phần thưởng rực rỡ!'
+                ],
+                rising: [
+                    'Em tiến bộ vượt bậc rồi đấy! Chúc em luôn thông minh, sáng tạo và tỏa sáng trong môn Tin học!',
+                    'Thành tích rất đáng tự hào! Chúc em tiếp tục bứt phá, làm chủ máy tính và chinh phục mọi thử thách!',
+                    'Giỏi quá! Sự nỗ lực của em đã đơm hoa kết trái, chúc em luôn học giỏi và tràn đầy niềm vui!',
+                    'Chúc nhà tin học nhí tài năng luôn giữ ngọn lửa đam mê khám phá tri thức và công nghệ mỗi ngày!',
+                    'Thật ấn tượng với số điểm của em! Chúc em vươn cao, vươn xa và trở thành học sinh xuất sắc!'
+                ],
+                champion: [
+                    'Bản lĩnh quán quân thật phi thường! Chúc em luôn giữ phong độ đỉnh cao, tư duy sắc bén và dẫn đầu mọi đấu trường tri thức!',
+                    'Xuất sắc tuyệt vời! Em là tấm gương sáng về sự kiên trì và trí tuệ, chúc em gặt hái thật nhiều vinh quang!',
+                    'Đỉnh cao trí tuệ Tin học! Chúc em luôn bản lĩnh, sáng tạo không ngừng và chinh phục những chân trời công nghệ mới!',
+                    'Thành tích rực rỡ đáng ngưỡng mộ! Chúc ngôi sao sáng của lớp luôn chăm ngoan, học giỏi và tỏa sáng rạng ngời!',
+                    'Chúc nhà vô địch nhí luôn vững vàng ý chí, bứt phá mọi giới hạn để viết tiếp những kỳ tích huy hoàng!'
+                ],
+                legend: [
+                    'HUYỀN THOẠI TIN HỌC XUẤT HIỆN! Xin chúc mừng tài năng kiệt xuất, chúc em mãi giữ trí tuệ tỏa sáng và chinh phục đỉnh cao vinh quang!',
+                    'ĐỈNH CAO HUYỀN THOẠI! Sự bền bỉ và trí thông minh của em thật phi thường, chúc em luôn dẫn đầu và tỏa sáng như ánh hào quang rực rỡ!',
+                    'VINH DANH BẬC THẦY TIN HỌC NHÍ! Chúc em luôn giữ trái tim nhiệt huyết, tư duy sáng tạo vượt bậc để kiến tạo tương lai tươi sáng!',
+                    'KỲ TÍCH ĐÁNG KHÂM PHỤC! Em đã chứng minh nghị lực phi thường của một quán quân đích thực, chúc em mãi vươn tới những đỉnh cao mới!',
+                    'TỰ HÀO QUÁN QUÂN SIÊU ĐẲNG! Chúc em luôn tỏa sáng rạng ngời, gặt hái muôn vàn thành công rực rỡ trên hành trình chinh phục tri thức!'
+                ]
+            };
+
+            function getRandomWishByItemCost(costVal) {
+                var c = Number(costVal) || 0;
+                var pool = TIERED_ENCOURAGEMENT_WISHES.starter;
+                if (c >= 400) {
+                    pool = TIERED_ENCOURAGEMENT_WISHES.legend;
+                } else if (c >= 200) {
+                    pool = TIERED_ENCOURAGEMENT_WISHES.champion;
+                } else if (c >= 100) {
+                    pool = TIERED_ENCOURAGEMENT_WISHES.rising;
+                }
+                return pool[Math.floor(Math.random() * pool.length)];
+            }
+
             function downloadSouvenirCertificateImage(item, customStudentName, customWish) {
                 var studentName = (customStudentName || '').trim() || playerState.name || 'Học sinh chăm ngoan';
-                var wishText = (customWish || '').trim() || 'Chúc em luôn chăm ngoan, học giỏi và yêu thích môn Tin học!';
+                var wishText = (customWish || '').trim() || getRandomWishByItemCost(item.cost);
 
                 var canvas = document.createElement('canvas');
                 canvas.width = 1080;
@@ -8334,8 +8939,19 @@
                 ctx.fillText('Trao tặng học sinh:', 540, 385);
 
                 ctx.fillStyle = '#1d4ed8';
-                ctx.font = 'bold 44px "Segoe UI", Arial, sans-serif';
-                ctx.fillText(studentName, 540, 442);
+                ctx.font = 'bold 42px "Segoe UI", Arial, sans-serif';
+                ctx.fillText(studentName, 540, 434);
+
+                var stuAgeVal = (playerState.age || '').trim();
+                var stuAddrVal = (playerState.address || '').trim();
+                var metaParts = [];
+                if (stuAgeVal) metaParts.push('Tuổi: ' + stuAgeVal);
+                if (stuAddrVal) metaParts.push('Nơi ở: ' + stuAddrVal);
+                if (metaParts.length > 0) {
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 23px "Segoe UI", Arial, sans-serif';
+                    ctx.fillText(metaParts.join('  •  '), 540, 474);
+                }
 
                 ctx.fillStyle = '#334155';
                 ctx.font = 'italic bold 25px "Segoe UI", Arial, sans-serif';
@@ -8369,13 +8985,189 @@
                 link.click();
             }
 
+            function deductPointsFromRegisteredStudent(studentProfile, item) {
+                var norm = normalizeStudentKey(studentProfile.name);
+                var currentPts = Number(studentProfile.points) || 0;
+                var newPts = Math.max(0, currentPts - item.cost);
+                var chosenWish = getRandomWishByItemCost(item.cost);
+                var updatedOwned = Array.isArray(studentProfile.ownedSouvenirs) ? studentProfile.ownedSouvenirs.slice() : [];
+                updatedOwned.push({
+                    id: item.id,
+                    name: item.name,
+                    emoji: item.emoji,
+                    studentName: studentProfile.name,
+                    wish: chosenWish,
+                    redeemedAt: Date.now()
+                });
+
+                // Update studentProfiles
+                var profRecord = studentProfiles[norm] || {
+                    name: studentProfile.name,
+                    points: newPts,
+                    trophies: studentProfile.trophies || [],
+                    levelTimes: studentProfile.levelTimes || {},
+                    mouseTrophies: studentProfile.mouseTrophies || { move: [], click: [], dblclick: [], drag: [] },
+                    extraTrophies: studentProfile.extraTrophies || {},
+                    ownedSouvenirs: updatedOwned
+                };
+                profRecord.points = newPts;
+                profRecord.ownedSouvenirs = updatedOwned;
+                profRecord.updatedAt = Date.now();
+                studentProfiles[norm] = profRecord;
+                saveStudentProfilesStorage();
+                pushProfileToCloud(profRecord);
+
+                // Update local leaderboard row if present
+                try {
+                    var bList = JSON.parse(localStorage.getItem(STORAGE_BOARD_KEY) || '[]');
+                    for (var i = 0; i < bList.length; i++) {
+                        if (bList[i] && normalizeStudentKey(bList[i].name) === norm) {
+                            bList[i].points = newPts;
+                            break;
+                        }
+                    }
+                    localStorage.setItem(STORAGE_BOARD_KEY, JSON.stringify(bList));
+                } catch (e) {}
+
+                // Update Firebase bang_vang if present
+                if (firebaseSync.url) {
+                    try {
+                        var safeKey = makeFirebaseSafeKey(studentProfile.name);
+                        fetch(firebaseSync.url + '/vui_hoc_tin_hoc/bang_vang/' + safeKey + '.json', {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ points: newPts, updatedAt: Date.now() })
+                        }).then(function () { fetchCloudData(); }).catch(function () {});
+                    } catch (e) {}
+                }
+
+                // If currently logged-in session player matches this student, sync active state too
+                if (normalizeStudentKey(playerState.name) === norm) {
+                    playerState.points = newPts;
+                    ownedSouvenirs = updatedOwned.slice();
+                    savePlayerStorage();
+                    saveOwnedSouvenirs();
+                    updateTypingTopStats();
+                }
+
+                return profRecord;
+            }
+
             function renderSouvenirShop() {
                 var ptsEl = byId('lb-current-points');
-                if (ptsEl) ptsEl.textContent = playerState.points.toLocaleString('vi-VN');
-
                 var stuInp = byId('inp-souvenir-student-name');
-                if (stuInp && !stuInp.value.trim() && playerState.name) {
-                    stuInp.value = playerState.name;
+                var verifyEl = byId('souvenir-verify-status');
+
+                var loggedInName = (playerState.name || '').trim().replace(/\s+/g, ' ');
+                var typedCertificateName = stuInp ? stuInp.value.trim().replace(/\s+/g, ' ') : '';
+                var certificateRecipientName = typedCertificateName || loggedInName || 'Học sinh chăm ngoan';
+
+                var loggedInProfile = loggedInName
+                    ? (findRegisteredStudentByName(loggedInName) || {
+                        name: loggedInName,
+                        points: Number(playerState.points) || 0,
+                        trophies: playerState.trophies.slice(),
+                        levelTimes: cloneDeep(playerState.levelTimes || {}),
+                        mouseTrophies: cloneDeep(mouseTrophies),
+                        extraTrophies: cloneDeep(extraTrophies),
+                        ownedSouvenirs: cloneDeep(ownedSouvenirs)
+                    })
+                    : null;
+
+                var availablePoints = loggedInProfile ? Math.max(Number(playerState.points) || 0, Number(loggedInProfile.points) || 0) : (Number(playerState.points) || 0);
+                var studentOwnedList = Array.isArray(ownedSouvenirs) && ownedSouvenirs.length > 0
+                    ? ownedSouvenirs
+                    : (loggedInProfile && Array.isArray(loggedInProfile.ownedSouvenirs) ? loggedInProfile.ownedSouvenirs : []);
+
+                if (ptsEl) {
+                    ptsEl.textContent = availablePoints.toLocaleString('vi-VN');
+                }
+
+                if (verifyEl) {
+                    if (!loggedInName) {
+                        verifyEl.style.color = '#dc2626';
+                        verifyEl.textContent = '⚠️ Bạn chưa đăng nhập tên học sinh! Hãy nhập Họ tên ở khung đăng nhập để tích lũy và trừ điểm khi đổi quà.';
+                    } else {
+                        verifyEl.style.color = '#15803d';
+                        verifyEl.textContent = '✅ Đang đăng nhập: ' + loggedInName + ' (Điểm hiện có: ' + availablePoints.toLocaleString('vi-VN') + ' điểm) • Tên in trên giấy khen: "' + certificateRecipientName + '".';
+                    }
+                }
+
+                function findOwnedRecordByMatched(itemId) {
+                    for (var k = 0; k < studentOwnedList.length; k++) {
+                        if (studentOwnedList[k] && studentOwnedList[k].id === itemId) return studentOwnedList[k];
+                    }
+                    return null;
+                }
+
+                function deductPointsFromLoggedInStudent(item) {
+                    var targetName = loggedInName || 'Học sinh';
+                    var norm = normalizeStudentKey(targetName);
+                    var currentPts = availablePoints;
+                    var newPts = Math.max(0, currentPts - item.cost);
+                    var chosenWish = getRandomWishByItemCost(item.cost);
+
+                    var updatedOwned = Array.isArray(ownedSouvenirs) ? ownedSouvenirs.slice() : [];
+                    updatedOwned.push({
+                        id: item.id,
+                        name: item.name,
+                        emoji: item.emoji,
+                        studentName: certificateRecipientName,
+                        accountName: targetName,
+                        wish: chosenWish,
+                        redeemedAt: Date.now()
+                    });
+                    ownedSouvenirs = updatedOwned.slice();
+                    playerState.points = newPts;
+                    savePlayerStorage();
+                    try {
+                        localStorage.setItem(STORAGE_SOUVENIRS_KEY, JSON.stringify(ownedSouvenirs));
+                    } catch (e) {}
+                    updateTypingTopStats();
+
+                    if (norm) {
+                        var profRecord = studentProfiles[norm] || {
+                            name: targetName,
+                            age: String(playerState.age || ''),
+                            address: String(playerState.address || ''),
+                            points: newPts,
+                            trophies: playerState.trophies.slice(),
+                            levelTimes: cloneDeep(playerState.levelTimes || {}),
+                            mouseTrophies: cloneDeep(mouseTrophies),
+                            extraTrophies: cloneDeep(extraTrophies),
+                            ownedSouvenirs: updatedOwned
+                        };
+                        profRecord.points = newPts;
+                        profRecord.ownedSouvenirs = updatedOwned;
+                        profRecord.updatedAt = Date.now();
+                        studentProfiles[norm] = profRecord;
+                        saveStudentProfilesStorage();
+                        pushProfileToCloud(profRecord);
+
+                        try {
+                            var bList = JSON.parse(localStorage.getItem(STORAGE_BOARD_KEY) || '[]');
+                            for (var i = 0; i < bList.length; i++) {
+                                if (bList[i] && normalizeStudentKey(bList[i].name) === norm) {
+                                    bList[i].points = newPts;
+                                    break;
+                                }
+                            }
+                            localStorage.setItem(STORAGE_BOARD_KEY, JSON.stringify(bList));
+                        } catch (e) {}
+
+                        if (firebaseSync.url) {
+                            try {
+                                var safeKey = makeFirebaseSafeKey(targetName);
+                                fetch(firebaseSync.url + '/vui_hoc_tin_hoc/bang_vang/' + safeKey + '.json', {
+                                    method: 'PATCH',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ points: newPts, updatedAt: Date.now() })
+                                }).then(function () { fetchCloudData(); }).catch(function () {});
+                            } catch (e) {}
+                        }
+                    }
+
+                    return updatedOwned[updatedOwned.length - 1];
                 }
 
                 var grid = byId('souvenir-shop-grid');
@@ -8388,14 +9180,17 @@
 
                 for (var i = 0; i < filtered.length; i++) {
                     (function (item) {
-                        var owned = isSouvenirOwned(item.id);
-                        var canAfford = playerState.points >= item.cost;
+                        var ownedRec = findOwnedRecordByMatched(item.id);
+                        var owned = !!ownedRec;
+                        var canAfford = !!loggedInName && availablePoints >= item.cost;
 
                         var card = document.createElement('div');
                         card.className = 'souvenir-card tier-' + item.tier;
 
                         var tagBg = item.tier === 'tech_space' ? '#dbeafe' : (item.tier === 'stationery' ? '#f3e8ff' : (item.tier === 'pet' ? '#e0f2fe' : (item.tier === 'predator' ? '#ffedd5' : (item.tier === 'mythic' ? '#fae8ff' : '#d1fae5'))));
                         var tagColor = item.tier === 'tech_space' ? '#1d4ed8' : (item.tier === 'stationery' ? '#7e22ce' : (item.tier === 'pet' ? '#0369a1' : (item.tier === 'predator' ? '#c2410c' : (item.tier === 'mythic' ? '#a21caf' : '#047857'))));
+
+                        var btnLabel = !loggedInName ? '🔒 Đăng nhập tên' : (canAfford ? '🎁 Đổi ngay' : '🔒 Thiếu điểm');
 
                         card.innerHTML =
                             '<div>' +
@@ -8407,51 +9202,55 @@
                             '<div style="display:flex; flex-direction:column; gap:6px;">' +
                                 (owned
                                     ? '<button type="button" class="btn-download-item btn-press">⬇️ Tải hình có tên &amp; lời chúc</button>'
-                                    : '<button type="button" class="btn-redeem-item ' + (canAfford ? 'btn-press' : 'btn-disabled-lock') + '">' + (canAfford ? '🎁 Đổi ngay' : '🔒 Thiếu điểm') + '</button>'
+                                    : '<button type="button" class="btn-redeem-item ' + (canAfford ? 'btn-press' : 'btn-disabled-lock') + '">' + btnLabel + '</button>'
                                 ) +
                             '</div>';
 
                         if (owned) {
                             card.querySelector('.btn-download-item').addEventListener('click', function () {
-                                var sn = byId('inp-souvenir-student-name') ? byId('inp-souvenir-student-name').value : '';
-                                var wt = byId('inp-souvenir-wish') ? byId('inp-souvenir-wish').value : '';
+                                var activeCertName = (stuInp ? stuInp.value.trim().replace(/\s+/g, ' ') : '') || (ownedRec && ownedRec.studentName) || certificateRecipientName;
+                                var savedWish = (ownedRec && ownedRec.wish) ? ownedRec.wish : getRandomWishByItemCost(item.cost);
+                                var wishBanner = byId('souvenir-random-wish-banner');
+                                if (wishBanner) {
+                                    wishBanner.innerHTML = '💌 <strong>Lời chúc trên ' + item.name + ' (' + item.cost + ' điểm):</strong> “' + savedWish + '”';
+                                }
                                 playTone('success');
-                                downloadSouvenirCertificateImage(item, sn, wt);
+                                downloadSouvenirCertificateImage(item, activeCertName, savedWish);
                             });
                         } else {
                             card.querySelector('.btn-redeem-item').addEventListener('click', function () {
                                 var msgEl = byId('souvenir-shop-msg');
-                                if (playerState.points < item.cost) {
+                                if (!loggedInName) {
                                     playTone('miss');
                                     if (msgEl) {
                                         msgEl.style.color = '#dc2626';
-                                        msgEl.textContent = '⚠️ Em cần thêm ' + (item.cost - playerState.points) + ' điểm để đổi ' + item.name + '!';
+                                        msgEl.textContent = '⚠️ Em hãy nhập Họ tên ở khung đăng nhập trước để trừ điểm đổi quà!';
                                     }
                                     return;
                                 }
-                                var sn = byId('inp-souvenir-student-name') ? byId('inp-souvenir-student-name').value.trim() : '';
-                                var finalStudent = sn || playerState.name || 'Học sinh chăm ngoan';
-                                playerState.name = finalStudent;
-                                playerState.points -= item.cost;
-                                savePlayerStorage();
-                                updateTypingTopStats();
+                                if (availablePoints < item.cost) {
+                                    playTone('miss');
+                                    if (msgEl) {
+                                        msgEl.style.color = '#dc2626';
+                                        msgEl.textContent = '⚠️ ' + loggedInName + ' cần thêm ' + (item.cost - availablePoints) + ' điểm để đổi ' + item.name + '!';
+                                    }
+                                    return;
+                                }
 
-                                ownedSouvenirs.push({
-                                    id: item.id,
-                                    name: item.name,
-                                    emoji: item.emoji,
-                                    studentName: finalStudent,
-                                    redeemedAt: Date.now()
-                                });
-                                saveOwnedSouvenirs();
+                                var latestItem = deductPointsFromLoggedInStudent(item);
+                                var randomWish = (latestItem && latestItem.wish) ? latestItem.wish : getRandomWishByItemCost(item.cost);
                                 playTone('trophy');
 
-                                var wt = byId('inp-souvenir-wish') ? byId('inp-souvenir-wish').value : '';
-                                downloadSouvenirCertificateImage(item, finalStudent, wt);
+                                var wishBanner = byId('souvenir-random-wish-banner');
+                                if (wishBanner) {
+                                    wishBanner.innerHTML = '💌 <strong>Lời chúc dành tặng ' + certificateRecipientName + ' (' + item.cost + ' điểm):</strong> “' + randomWish + '”';
+                                }
+
+                                downloadSouvenirCertificateImage(item, certificateRecipientName, randomWish);
 
                                 if (msgEl) {
                                     msgEl.style.color = '#059669';
-                                    msgEl.textContent = '🎉 Chúc mừng ' + finalStudent + ' đã đổi ' + item.name + ' và tải hình thành công!';
+                                    msgEl.textContent = '🎉 Đã đổi ' + item.name + ' (trừ ' + item.cost + ' điểm của ' + loggedInName + ', in tên "' + certificateRecipientName + '")!';
                                 }
                                 renderSouvenirShop();
                             });
@@ -8463,13 +9262,13 @@
 
                 var ownedCntEl = byId('souvenir-owned-count');
                 var ownedListEl = byId('souvenir-owned-list');
-                if (ownedCntEl) ownedCntEl.textContent = String(ownedSouvenirs.length);
+                if (ownedCntEl) ownedCntEl.textContent = String(studentOwnedList.length);
                 if (ownedListEl) {
                     ownedListEl.innerHTML = '';
-                    if (ownedSouvenirs.length === 0) {
-                        ownedListEl.innerHTML = '<span style="font-size:12.5px; color:#64748b; font-weight:700;">Chưa có cúp lưu niệm nào. Hãy dùng điểm tích lũy để đổi nhé!</span>';
+                    if (studentOwnedList.length === 0) {
+                        ownedListEl.innerHTML = '<span style="font-size:12.5px; color:#64748b; font-weight:700;">Chưa đổi cúp lưu niệm nào. Hãy dùng điểm của tài khoản đang đăng nhập để đổi nhé!</span>';
                     } else {
-                        for (var o = 0; o < ownedSouvenirs.length; o++) {
+                        for (var o = 0; o < studentOwnedList.length; o++) {
                             (function (ownObj) {
                                 var chip = document.createElement('button');
                                 chip.type = 'button';
@@ -8488,17 +9287,20 @@
                                         bg2: '#fde047',
                                         accent: '#d97706'
                                     };
-                                    var sn = byId('inp-souvenir-student-name') ? byId('inp-souvenir-student-name').value : ownObj.studentName;
-                                    var wt = byId('inp-souvenir-wish') ? byId('inp-souvenir-wish').value : '';
-                                    downloadSouvenirCertificateImage(foundCat, sn, wt);
+                                    var activeCertName = (stuInp ? stuInp.value.trim().replace(/\s+/g, ' ') : '') || ownObj.studentName || certificateRecipientName;
+                                    var chipWish = ownObj.wish || getRandomWishByItemCost(foundCat.cost);
+                                    var wishBanner = byId('souvenir-random-wish-banner');
+                                    if (wishBanner) {
+                                        wishBanner.innerHTML = '💌 <strong>Lời chúc trên ' + ownObj.name + ':</strong> “' + chipWish + '”';
+                                    }
+                                    downloadSouvenirCertificateImage(foundCat, activeCertName, chipWish);
                                 });
                                 ownedListEl.appendChild(chip);
-                            })(ownedSouvenirs[o]);
+                            })(studentOwnedList[o]);
                         }
                     }
                 }
             }
-
             /* ==================== 11. GẮN SỰ KIỆN & KHỞI TẠO ==================== */
             function bootApp() {
                 loadStorage();
@@ -8524,8 +9326,25 @@
                     if (shopBtn) shopBtn.classList.toggle('active-shop', isShop);
                     if (rankPanel) rankPanel.classList.toggle('hidden', isShop);
                     if (shopPanel) shopPanel.classList.toggle('hidden', !isShop);
-                    if (isShop) renderSouvenirShop();
-                    else renderLeaderboard();
+                    var ptsEl = byId('lb-current-points');
+                    if (isShop) {
+                        var stuInp = byId('inp-souvenir-student-name');
+                        if (stuInp) stuInp.value = '';
+                        var msgEl = byId('souvenir-shop-msg');
+                        if (msgEl) msgEl.textContent = '';
+                        if (ptsEl) ptsEl.textContent = '0';
+                        renderSouvenirShop();
+                    } else {
+                        if (ptsEl) ptsEl.textContent = playerState.points.toLocaleString('vi-VN');
+                        renderLeaderboard();
+                    }
+                }
+
+                var souvenirNameInp = byId('inp-souvenir-student-name');
+                if (souvenirNameInp) {
+                    souvenirNameInp.addEventListener('input', function () {
+                        renderSouvenirShop();
+                    });
                 }
 
                 bindClick('btn-lb-tab-rank', function () {
@@ -8641,12 +9460,15 @@
                 });
 
                 bindClick('btn-post-yt-save-only', function () {
-                    savePostYtStudentAchievement();
+                    var okName = savePostYtStudentAchievement();
+                    if (!okName) return;
+                    updatePostYtNameStatusPreview();
                     renderLeaderboard();
                 });
 
                 bindClick('btn-post-yt-launch', function () {
-                    savePostYtStudentAchievement();
+                    var okName = savePostYtStudentAchievement();
+                    if (!okName) return;
                     var m = byId('modal-post-yt-name');
                     if (m) m.classList.add('hidden');
                     var cb = postYtPendingCb;
@@ -8656,10 +9478,12 @@
 
                 var postYtInp = byId('inp-post-yt-student-name');
                 if (postYtInp) {
+                    postYtInp.addEventListener('input', updatePostYtNameStatusPreview);
                     postYtInp.addEventListener('keydown', function (e) {
                         if (e.key === 'Enter') {
                             e.preventDefault();
-                            savePostYtStudentAchievement();
+                            var okName = savePostYtStudentAchievement();
+                            if (!okName) return;
                             var m = byId('modal-post-yt-name');
                             if (m) m.classList.add('hidden');
                             var cb = postYtPendingCb;
@@ -8883,7 +9707,21 @@
 
                 bindClick('btn-save-champion', function () {
                     var inp = byId('input-student-name');
-                    var ok = saveToLeaderboard(inp ? inp.value : '');
+                    var typedChampName = inp ? inp.value.trim().replace(/\s+/g, ' ') : '';
+                    if (typedChampName && normalizeStudentKey(typedChampName) !== normalizeStudentKey(playerState.name)) {
+                        var prevPlayerNorm = normalizeStudentKey(playerState.name);
+                        if (prevPlayerNorm && prevPlayerNorm !== 'minh an - lớp 3a') {
+                            applyStudentSessionByName(typedChampName);
+                        } else {
+                            var existingChamp = findRegisteredStudentByName(typedChampName);
+                            if (existingChamp) {
+                                playerState.points = (Number(existingChamp.points) || 0) + (Number(playerState.points) || 0);
+                            }
+                            playerState.name = typedChampName;
+                            savePlayerStorage();
+                        }
+                    }
+                    var ok = saveToLeaderboard(typedChampName);
                     var btn = byId('btn-save-champion');
                     if (ok) {
                         playTone('success');
@@ -9236,7 +10074,137 @@
                     var m = byId('modal-levels');
                     if (m) m.classList.remove('hidden');
                 });
+            
+                function previewEntryNameStatus() {
+                    var nInp = byId('inp-entry-name');
+                    var aInp = byId('inp-entry-age');
+                    var adInp = byId('inp-entry-address');
+                    var stEl = byId('entry-student-status');
+                    if (!stEl) return;
+                    var nVal = nInp ? nInp.value.trim().replace(/\s+/g, ' ') : '';
+                    if (!nVal) {
+                        stEl.style.color = '#0369a1';
+                        stEl.textContent = 'ℹ️ Nếu nhập đúng họ tên đã từng chơi, điểm tích lũy cũ sẽ được giữ nguyên và cộng dồn.';
+                        return;
+                    }
+                    var found = findRegisteredStudentByName(nVal);
+                    if (found) {
+                        stEl.style.color = '#15803d';
+                        stEl.textContent = '✅ Tìm thấy "' + found.name + '" — Giữ nguyên & cộng dồn từ ' + (Number(found.points) || 0).toLocaleString('vi-VN') + ' điểm!';
+                        if (aInp && !aInp.value && found.age) aInp.value = found.age;
+                        if (adInp && !adInp.value && found.address) adInp.value = found.address;
+                    } else {
+                        stEl.style.color = '#2563eb';
+                        stEl.textContent = '🆕 Học sinh mới "' + nVal + '" — Bắt đầu từ 0 điểm và cộng dồn khi chơi.';
+                    }
+                }
+
+                function openStudentEntryModal() {
+                    var nInp = byId('inp-entry-name');
+                    var aInp = byId('inp-entry-age');
+                    var adInp = byId('inp-entry-address');
+                    var chipsWrap = byId('entry-recent-profiles');
+
+                    if (nInp) nInp.value = playerState.name || '';
+                    if (aInp) aInp.value = playerState.age || '';
+                    if (adInp) adInp.value = playerState.address || '';
+
+                    if (chipsWrap) {
+                        chipsWrap.innerHTML = '';
+                        var recents = getRecentStudentNames();
+                        for (var r = 0; r < recents.length; r++) {
+                            (function (rName) {
+                                var btnChip = document.createElement('button');
+                                btnChip.type = 'button';
+                                btnChip.className = 'v-key-btn btn-press';
+                                btnChip.style.fontSize = '12px';
+                                btnChip.style.padding = '4px 10px';
+                                btnChip.textContent = '👤 ' + rName;
+                                btnChip.addEventListener('click', function () {
+                                    if (nInp) nInp.value = rName;
+                                    var prof = findRegisteredStudentByName(rName);
+                                    if (prof) {
+                                        if (aInp && prof.age) aInp.value = prof.age;
+                                        if (adInp && prof.address) adInp.value = prof.address;
+                                    }
+                                    previewEntryNameStatus();
+                                    playTone('key');
+                                });
+                                chipsWrap.appendChild(btnChip);
+                            })(recents[r]);
+                        }
+                    }
+
+                    previewEntryNameStatus();
+                    var m = byId('modal-student-entry');
+                    if (m) m.classList.remove('hidden');
+                    if (nInp) setTimeout(function () { nInp.focus(); }, 60);
+                }
+
+                bindClick('btn-change-student-info', function () {
+                    playTone('key');
+                    openStudentEntryModal();
+                });
+
+                var entryNameInp = byId('inp-entry-name');
+                if (entryNameInp) {
+                    entryNameInp.addEventListener('input', previewEntryNameStatus);
+                }
+
+                bindClick('btn-submit-student-entry', function () {
+                    var nInp = byId('inp-entry-name');
+                    var aInp = byId('inp-entry-age');
+                    var adInp = byId('inp-entry-address');
+                    var stEl = byId('entry-student-status');
+
+                    var nVal = nInp ? nInp.value.trim().replace(/\s+/g, ' ') : '';
+                    var aVal = aInp ? aInp.value.trim() : '';
+                    var adVal = adInp ? adInp.value.trim().replace(/\s+/g, ' ') : '';
+
+                    if (!nVal) {
+                        playTone('miss');
+                        if (stEl) {
+                            stEl.style.color = '#dc2626';
+                            stEl.textContent = '⚠️ Vui lòng nhập Họ và tên học sinh trước khi vào màn hình các game!';
+                        }
+                        if (nInp) nInp.focus();
+                        return;
+                    }
+
+                    playerState.age = aVal;
+                    playerState.address = adVal;
+                    applyStudentSessionByName(nVal);
+                    playerState.age = aVal;
+                    playerState.address = adVal;
+                    savePlayerStorage();
+
+                    studentEntryCompleted = true;
+                    try {
+                        sessionStorage.setItem('vhth_kien_session_active_v1', '1');
+                        localStorage.setItem(STORAGE_ENTRY_DONE_KEY, '1');
+                    } catch (e) {}
+
+                    var m = byId('modal-student-entry');
+                    if (m) m.classList.add('hidden');
+                    playTone('success');
+                    updateTypingTopStats();
+                });
+
+                if (!studentEntryCompleted || !(playerState.name || '').trim()) {
+                    openStudentEntryModal();
+                }
             }
+
+            function signOutOnPageExit() {
+                try {
+                    syncCurrentPlayerToProfile();
+                    sessionStorage.removeItem('vhth_kien_session_active_v1');
+                    localStorage.removeItem(STORAGE_ENTRY_DONE_KEY);
+                    localStorage.removeItem(STORAGE_PLAYER_KEY);
+                } catch (e) {}
+            }
+            window.addEventListener('pagehide', signOutOnPageExit);
+            window.addEventListener('beforeunload', signOutOnPageExit);
 
             if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', bootApp);
