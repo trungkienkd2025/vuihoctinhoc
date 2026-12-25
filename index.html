@@ -2188,6 +2188,10 @@
                 </div>
             </div>
             <div class="header-actions">
+                                <div id="live-realtime-clock" class="btn-admin-pill" style="background:#eff6ff; border-color:#93c5fd; color:#1e3a8a; font-variant-numeric: tabular-nums; cursor:default;" title="Đồng hồ thời gian thực">
+                    <span>🕒</span>
+                    <span id="val-live-clock">--:--:--</span>
+                </div>
                 <button type="button" id="btn-home-leaderboard" class="btn-gold-pill btn-press">
                     <span>🏆</span>
                     <span>Bảng Vàng Quán Quân</span>
@@ -2233,7 +2237,7 @@
                             <span class="grade-badge blue">Lớp 2 • Lớp 3 • Lớp 4 • Lớp 5</span>
                             <span class="card-big-icon">⌨️</span>
                         </div>
-                        <h2 class="card-heading blue">Mưa Chữ Luyện Gõ</h2>
+                        <h2 class="card-heading blue">Luyện Gõ Bàn Phím</h2>
                         <p class="card-desc">
                             Gõ các chữ cái và từ vựng rơi từ bầu trời trước khi chạm đất! Tích hợp sẵn bộ gõ Tiếng Việt Telex/VNI ngay trên trang web.
                         </p>
@@ -2244,7 +2248,7 @@
                         </div>
                     </div>
                     <button type="button" id="btn-open-typing" class="btn-start-card blue btn-press">
-                        BẮT ĐẦU GÕ PHÍM ▶
+                        LUYỆN GÕ BÀN PHÍM ▶
                     </button>
                 </section>
 
@@ -2909,13 +2913,13 @@
                 </div>
 
                 <div class="souvenir-filter-row">
-                    <button type="button" class="souvenir-filter-btn active btn-press" data-sfilter="all">🌟 Tất cả (50 món)</button>
-                    <button type="button" class="souvenir-filter-btn btn-press" data-sfilter="tech_space">🚀 Công nghệ &amp; Vũ trụ (15)</button>
-                    <button type="button" class="souvenir-filter-btn btn-press" data-sfilter="stationery">🎨 Học cụ &amp; Sáng tạo (13)</button>
-                    <button type="button" class="souvenir-filter-btn btn-press" data-sfilter="perk">🎁 Quà &amp; Vinh dự (13)</button>
-                    <button type="button" class="souvenir-filter-btn btn-press" data-sfilter="pet">🐶 Thú nhỏ (3)</button>
-                    <button type="button" class="souvenir-filter-btn btn-press" data-sfilter="predator">🦁 Sư tử &amp; Cọp (2)</button>
-                    <button type="button" class="souvenir-filter-btn btn-press" data-sfilter="mythic">🦄 Voi, Khủng long &amp; Kỳ lân (4)</button>
+                    <button type="button" class="souvenir-filter-btn active btn-press" data-sfilter="all">🌟 Tất cả (100 món)</button>
+                    <button type="button" class="souvenir-filter-btn btn-press" data-sfilter="tech_space">🚀 Công nghệ &amp; Vũ trụ (25)</button>
+                    <button type="button" class="souvenir-filter-btn btn-press" data-sfilter="stationery">🎨 Học cụ &amp; Sáng tạo (20)</button>
+                    <button type="button" class="souvenir-filter-btn btn-press" data-sfilter="perk">🎁 Quà &amp; Vinh dự (20)</button>
+                    <button type="button" class="souvenir-filter-btn btn-press" data-sfilter="pet">🐶 Thú nhỏ (15)</button>
+                    <button type="button" class="souvenir-filter-btn btn-press" data-sfilter="predator">🦁 Sư tử &amp; Cọp (10)</button>
+                    <button type="button" class="souvenir-filter-btn btn-press" data-sfilter="mythic">🦄 Voi, Khủng long &amp; Kỳ lân (10)</button>
                 </div>
 
                 <div id="souvenir-shop-grid" class="souvenir-grid"></div>
@@ -3987,6 +3991,7 @@
             var STORAGE_ADMIN_PASS_KEY = 'vhth_kien_admin_pass_v1';
             var STORAGE_YT_URL_KEY = 'vhth_kien_yt_url_v1';
             var STORAGE_YT_SEC_KEY = 'vhth_kien_yt_sec_v1';
+            var STORAGE_YT_ENABLED_KEY = 'vhth_kien_yt_enabled_v1';
             var DEFAULT_YT_GATE_URL = 'https://www.youtube.com/watch?v=-jR8tS8aH3E';
 
             var STORAGE_ENTRY_DONE_KEY = 'vhth_kien_entry_done_v1';
@@ -4366,7 +4371,8 @@
                         if (rootData && rootData.yt_gate && typeof rootData.yt_gate === 'object') {
                             try {
                                 if (rootData.yt_gate.url) localStorage.setItem(STORAGE_YT_URL_KEY, String(rootData.yt_gate.url));
-                                if (rootData.yt_gate.sec) localStorage.setItem(STORAGE_YT_SEC_KEY, String(rootData.yt_gate.sec));
+                                if (rootData.yt_gate.sec !== undefined) localStorage.setItem(STORAGE_YT_SEC_KEY, String(rootData.yt_gate.sec));
+                                if (rootData.yt_gate.enabled !== undefined) localStorage.setItem(STORAGE_YT_ENABLED_KEY, rootData.yt_gate.enabled ? '1' : '0');
                             } catch (e) {}
                         }
                         firebaseSync.connected = true;
@@ -4397,7 +4403,7 @@
 
                 firebaseSync.url = cleanUrl;
                 fetchCloudData();
-                firebaseSync.pollTimer = setInterval(fetchCloudData, 4000);
+                firebaseSync.pollTimer = setInterval(fetchCloudData, 2500);
             }
 
             function pushAdminContentToCloud() {
@@ -4937,20 +4943,20 @@
                     }
                 }
 
-                var typed = inp.value.toLowerCase();
+                var typed = inp.value;
                 var matchedFullIndex = -1;
 
                 for (var i = 0; i < typingState.words.length; i++) {
                     var w = typingState.words[i];
-                    var targetLow = w.text.toLowerCase();
+                    var targetExact = w.text;
 
-                    if (typed.length > 0 && targetLow.indexOf(typed) === 0) {
+                    if (typed.length > 0 && targetExact.indexOf(typed) === 0) {
                         w.el.classList.add('is-target');
                         w.el.innerHTML =
                             '<span class="typed-part">' + w.text.slice(0, typed.length) + '</span>' +
                             '<span class="remain-part">' + w.text.slice(typed.length) + '</span>';
 
-                        if (typed === targetLow) {
+                        if (typed === targetExact) {
                             matchedFullIndex = i;
                         }
                     } else {
@@ -4971,13 +4977,10 @@
                         rem.el.innerHTML = '<span class="typed-part"></span><span class="remain-part">' + rem.text + '</span>';
                     }
 
-                    var bonusVi = typingState.vietnameseOn ? 5 : 0;
-                    var earned = 10 + doneWord.text.length * 2 + bonusVi;
-                    playerState.points += earned;
                     typingState.completedCount++;
 
                     playTone('success');
-                    triggerMiniPraise(earned);
+                    triggerMiniPraise(0, 'Đúng rồi! (' + typingState.completedCount + '/' + typingState.targetCount + ')');
                     updateTypingTopStats();
                     savePlayerStorage();
 
@@ -5804,7 +5807,6 @@
 
             function incrementExploreProgress() {
                 exploreState.count++;
-                playerState.points += 15;
                 savePlayerStorage();
                 updateTypingTopStats();
                 updateExploreHUD();
@@ -6423,7 +6425,6 @@
 
             function incrementLogicProgress() {
                 logicState.count++;
-                playerState.points += 20;
                 savePlayerStorage();
                 updateTypingTopStats();
                 updateLogicHUD();
@@ -6864,7 +6865,6 @@
 
             function incrementOfficeProgress() {
                 officeState.count++;
-                playerState.points += 20;
                 savePlayerStorage();
                 updateTypingTopStats();
                 updateOfficeHUD();
@@ -7170,7 +7170,6 @@
 
             function incrementAiProgress() {
                 aiState.count++;
-                playerState.points += 25;
                 savePlayerStorage();
                 updateTypingTopStats();
                 updateAiHUD();
@@ -7291,7 +7290,6 @@
 
             function incrementDigcompProgress() {
                 digcompState.count++;
-                playerState.points += 25;
                 savePlayerStorage();
                 updateTypingTopStats();
                 updateDigcompHUD();
@@ -7393,7 +7391,6 @@
 
             function incrementAiStudioProgress() {
                 aistudioState.count++;
-                playerState.points += 30;
                 savePlayerStorage();
                 updateTypingTopStats();
                 updateAiStudioHUD();
@@ -8205,8 +8202,14 @@
                     ytBox.innerHTML =
                         '<div class="admin-section-title">📺 Cấu hình Link Trang Web Quảng Cáo &amp; Thời Gian Hiển Thị (0 - 30s)</div>' +
                         '<p style="font-size:13px; color:#475569; margin-bottom:10px; line-height:1.45;">' +
-                            'Khi học sinh bấm vào chơi game, trang web quảng cáo theo link này sẽ mở ra và đếm ngược từ <strong>0 đến 30 giây</strong> (do quản trị đặt). Hết thời gian mới hiển thị nút bấm để học sinh vào chơi game.' +
+                            'Bật hoặc tắt cổng mở YouTube trước khi vào game. Khi bật, trang web quảng cáo theo link này sẽ mở ra và đếm ngược từ <strong>0 đến 30 giây</strong>.' +
                         '</p>' +
+                        '<div class="admin-form-row" style="align-items:center;">' +
+                            '<label style="display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border-radius:12px; border:2px solid #cbd5e1; background:#ffffff; font-weight:900; font-size:13.5px; color:#0f172a; cursor:pointer;">' +
+                                '<input type="checkbox" id="adm-yt-enabled" ' + (ytCfg.enabled !== false ? 'checked' : '') + ' style="width:18px; height:18px; accent-color:#e11d48;">' +
+                                '<span id="adm-yt-enabled-label">' + (ytCfg.enabled !== false ? '🟢 Đang BẬT hiện quảng cáo YouTube' : '🔴 Đang TẮT hiện quảng cáo YouTube') + '</span>' +
+                            '</label>' +
+                        '</div>' +
                         '<div class="admin-form-row">' +
                             '<input type="url" id="adm-yt-url" class="admin-input" style="flex:2; min-width:240px;" value="' + ytCfg.url.replace(/"/g, '&quot;') + '" placeholder="https://...">' +
                             '<input type="number" id="adm-yt-sec" class="admin-input" style="width:140px;" min="0" max="30" value="' + ytCfg.sec + '" title="Thời gian hiển thị (0 - 30 giây)">' +
@@ -8216,10 +8219,20 @@
                         '<div id="adm-yt-msg" style="font-size:13px; font-weight:800; color:#15803d; min-height:20px;"></div>';
                     body.appendChild(ytBox);
 
+                    var enChkLive = byId('adm-yt-enabled');
+                    if (enChkLive) {
+                        enChkLive.addEventListener('change', function () {
+                            var lbl = byId('adm-yt-enabled-label');
+                            if (lbl) lbl.textContent = enChkLive.checked ? '🟢 Đang BẬT hiện quảng cáo YouTube' : '🔴 Đang TẮT hiện quảng cáo YouTube';
+                        });
+                    }
+
                     bindClick('btn-adm-save-yt', function () {
                         var uVal = byId('adm-yt-url') ? byId('adm-yt-url').value : '';
                         var sVal = byId('adm-yt-sec') ? byId('adm-yt-sec').value : '10';
-                        saveYtGateConfig(uVal, sVal);
+                        var enChk = byId('adm-yt-enabled');
+                        var isEn = enChk ? !!enChk.checked : true;
+                        saveYtGateConfig(uVal, sVal, isEn);
                         playTone('success');
                         var msgEl = byId('adm-yt-msg');
                         if (msgEl) {
@@ -8336,30 +8349,36 @@
             function getYtGateConfig() {
                 var savedUrl = '';
                 var savedSec = '';
+                var savedEnabled = '1';
                 try {
                     savedUrl = localStorage.getItem(STORAGE_YT_URL_KEY) || '';
                     savedSec = localStorage.getItem(STORAGE_YT_SEC_KEY) || '';
+                    var rawEn = localStorage.getItem(STORAGE_YT_ENABLED_KEY);
+                    if (rawEn !== null) savedEnabled = rawEn;
                 } catch (e) {}
                 var sec = savedSec === '' ? 10 : clampAdSeconds(savedSec);
                 return {
                     url: (savedUrl || DEFAULT_YT_GATE_URL).trim(),
-                    sec: sec
+                    sec: sec,
+                    enabled: savedEnabled !== '0'
                 };
             }
 
-            function saveYtGateConfig(url, sec) {
+            function saveYtGateConfig(url, sec, enabled) {
                 var cleanUrl = (url || '').trim() || DEFAULT_YT_GATE_URL;
                 var cleanSec = clampAdSeconds(sec);
+                var isEnabled = (typeof enabled === 'boolean') ? enabled : (localStorage.getItem(STORAGE_YT_ENABLED_KEY) !== '0');
                 try {
                     localStorage.setItem(STORAGE_YT_URL_KEY, cleanUrl);
                     localStorage.setItem(STORAGE_YT_SEC_KEY, String(cleanSec));
+                    localStorage.setItem(STORAGE_YT_ENABLED_KEY, isEnabled ? '1' : '0');
                 } catch (e) {}
                 if (firebaseSync.url) {
                     try {
                         fetch(firebaseSync.url + '/vui_hoc_tin_hoc/yt_gate.json', {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ url: cleanUrl, sec: cleanSec })
+                            body: JSON.stringify({ url: cleanUrl, sec: cleanSec, enabled: isEnabled })
                         }).catch(function () {});
                     } catch (e) {}
                 }
@@ -8452,7 +8471,7 @@
 
             function runWithYtGate(activityLabel, onAllowCallback) {
                 var cfg = getYtGateConfig();
-                if (!cfg.url) {
+                if (!cfg.url || cfg.enabled === false || clampAdSeconds(cfg.sec) <= 0) {
                     if (typeof onAllowCallback === 'function') onAllowCallback();
                     return;
                 }
@@ -8503,7 +8522,7 @@
             }
             function runWithYtGate(activityLabel, onAllowCallback) {
                 var cfg = getYtGateConfig();
-                if (!cfg.url) {
+                if (!cfg.url || cfg.enabled === false || clampAdSeconds(cfg.sec) <= 0) {
                     if (typeof onAllowCallback === 'function') onAllowCallback();
                     return;
                 }
@@ -8760,57 +8779,106 @@
             var currentSouvenirFilter = 'all';
 
             var SOUVENIR_CATALOG = [
-                { id: 'chick_cup', tier: 'pet', tierLabel: 'Thú nhỏ • Điểm thấp', emoji: '🐣', name: 'Cúp Gà Con Xinh', cost: 40, bg1: '#fef9c3', bg2: '#fde047', accent: '#ca8a04' },
-                { id: 'puppy_cup', tier: 'pet', tierLabel: 'Thú nhỏ • Điểm thấp', emoji: '🐶', name: 'Cúp Cún Con Ngoan', cost: 60, bg1: '#e0f2fe', bg2: '#7dd3fc', accent: '#0284c7' },
-                { id: 'kitty_cup', tier: 'pet', tierLabel: 'Thú nhỏ • Điểm thấp', emoji: '🐱', name: 'Cúp Mèo Con Nhanh Nhẹn', cost: 80, bg1: '#fce7f3', bg2: '#f9a8d4', accent: '#db2777' },
-                { id: 'lion_cup', tier: 'predator', tierLabel: 'Dũng mãnh • Điểm cao', emoji: '🦁', name: 'Cúp Sư Tử Dũng Sĩ', cost: 160, bg1: '#ffedd5', bg2: '#fdba74', accent: '#ea580c' },
-                { id: 'tiger_cup', tier: 'predator', tierLabel: 'Dũng mãnh • Điểm cao', emoji: '🐯', name: 'Cúp Hổ Cọp Bản Lĩnh', cost: 220, bg1: '#fef3c7', bg2: '#fbbf24', accent: '#d97706' },
-                { id: 'elephant_cup', tier: 'mythic', tierLabel: 'Siêu phẩm • Điểm rất cao', emoji: '🐘', name: 'Cúp Voi Vàng Uy Quyền', cost: 320, bg1: '#e0e7ff', bg2: '#a5b4fc', accent: '#4f46e5' },
-                { id: 'dino_cup', tier: 'mythic', tierLabel: 'Siêu phẩm • Điểm rất cao', emoji: '🦖', name: 'Cúp Khủng Long Bạo Chúa', cost: 420, bg1: '#dcfce7', bg2: '#86efac', accent: '#16a34a' },
-                { id: 'unicorn_cup', tier: 'mythic', tierLabel: 'Huyền thoại • Điểm cao nhất', emoji: '🦄', name: 'Cúp Kỳ Lân Ánh Sáng', cost: 550, bg1: '#fae8ff', bg2: '#e879f9', accent: '#c026d3' },
-                { id: 'divine_beast_cup', tier: 'mythic', tierLabel: 'Thánh Thú • Đỉnh cao', emoji: '🐉', name: 'Cúp Thánh Thú Rồng Thiêng', cost: 750, bg1: '#ffe4e6', bg2: '#fb7185', accent: '#e11d48' },
-                { id: 'golden_keyboard_badge', tier: 'perk', tierLabel: 'Quà đặc biệt • Học tập', emoji: '⌨️', name: 'Huy Hiệu Bàn Phím Vàng', cost: 120, bg1: '#ecfdf5', bg2: '#6ee7b7', accent: '#059669' }
-            ,
-                {"id": "rocket_ship", "tier": "tech_space", "tierLabel": "Vũ trụ • Khám phá", "emoji": "🚀", "name": "Tên Lửa Du Hành Sao", "cost": 150, "bg1": "#e0f2fe", "bg2": "#7dd3fc", "accent": "#0284c7"},
-                {"id": "flying_saucer", "tier": "tech_space", "tierLabel": "Vũ trụ • Khám phá", "emoji": "🛸", "name": "Đĩa Bay Bí Ẩn", "cost": 240, "bg1": "#ede9fe", "bg2": "#c4b5fd", "accent": "#7c3aed"},
-                {"id": "astronaut_helm", "tier": "tech_space", "tierLabel": "Vũ trụ • Khám phá", "emoji": "👨‍🚀", "name": "Mũ Phi Hành Gia Nhí", "cost": 190, "bg1": "#dbeafe", "bg2": "#93c5fd", "accent": "#1d4ed8"},
-                {"id": "saturn_ring", "tier": "tech_space", "tierLabel": "Vũ trụ • Thiên văn", "emoji": "🪐", "name": "Hành Tinh Sao Thổ", "cost": 170, "bg1": "#fef3c7", "bg2": "#fcd34d", "accent": "#d97706"},
-                {"id": "shooting_star", "tier": "tech_space", "tierLabel": "Vũ trụ • Thiên văn", "emoji": "🌠", "name": "Sao Băng Ước Nguyện", "cost": 130, "bg1": "#e0e7ff", "bg2": "#a5b4fc", "accent": "#4338ca"},
-                {"id": "full_moon", "tier": "tech_space", "tierLabel": "Vũ trụ • Thiên văn", "emoji": "🌕", "name": "Ánh Trăng Rằm Vàng", "cost": 95, "bg1": "#fef9c3", "bg2": "#fde047", "accent": "#ca8a04"},
-                {"id": "smart_robot", "tier": "tech_space", "tierLabel": "Công nghệ • Rô-bốt", "emoji": "🤖", "name": "Rô-bốt Trợ Lý Tin Học", "cost": 210, "bg1": "#f3e8ff", "bg2": "#d8b4fe", "accent": "#9333ea"},
-                {"id": "gaming_laptop", "tier": "tech_space", "tierLabel": "Công nghệ • Máy tính", "emoji": "💻", "name": "Siêu Máy Tính Học Tập", "cost": 360, "bg1": "#e0f2fe", "bg2": "#38bdf8", "accent": "#0369a1"},
-                {"id": "gamepad_pro", "tier": "tech_space", "tierLabel": "Công nghệ • Điều khiển", "emoji": "🎮", "name": "Tay Cầm Điều Khiển Pro", "cost": 145, "bg1": "#fce7f3", "bg2": "#f472b6", "accent": "#db2777"},
-                {"id": "vr_goggles", "tier": "tech_space", "tierLabel": "Công nghệ • Tương lai", "emoji": "🥽", "name": "Kính Thực Tế Ảo VR", "cost": 450, "bg1": "#ccfbf1", "bg2": "#5eead4", "accent": "#0d9488"},
-                {"id": "microchip_core", "tier": "tech_space", "tierLabel": "Công nghệ • Vi mạch", "emoji": "🔌", "name": "Phích Cắm Năng Lượng Xanh", "cost": 110, "bg1": "#dcfce7", "bg2": "#86efac", "accent": "#16a34a"},
-                {"id": "satellite_dish", "tier": "tech_space", "tierLabel": "Công nghệ • Kết nối", "emoji": "📡", "name": "Trạm Vệ Tinh Kết Nối", "cost": 260, "bg1": "#e0e7ff", "bg2": "#818cf8", "accent": "#4f46e5"},
-                {"id": "laser_flashlight", "tier": "tech_space", "tierLabel": "Công nghệ • Ánh sáng", "emoji": "🔦", "name": "Đèn Pin Siêu Sáng", "cost": 90, "bg1": "#fef3c7", "bg2": "#fbbf24", "accent": "#b45309"},
-                {"id": "solar_battery", "tier": "tech_space", "tierLabel": "Công nghệ • Năng lượng", "emoji": "🔋", "name": "Pin Năng Lượng Vĩnh Cửu", "cost": 180, "bg1": "#ecfdf5", "bg2": "#34d399", "accent": "#059669"},
-                {"id": "time_hourglass", "tier": "tech_space", "tierLabel": "Thời gian • Tốc độ", "emoji": "⏳", "name": "Đồng Hồ Cát Siêu Tốc", "cost": 165, "bg1": "#fff7ed", "bg2": "#fdba74", "accent": "#ea580c"},
-                {"id": "magic_fountain_pen", "tier": "stationery", "tierLabel": "Học cụ • Chữ đẹp", "emoji": "✒️", "name": "Bút Máy Nét Hoa", "cost": 75, "bg1": "#eff6ff", "bg2": "#93c5fd", "accent": "#2563eb"},
-                {"id": "artist_palette", "tier": "stationery", "tierLabel": "Sáng tạo • Mỹ thuật", "emoji": "🎨", "name": "Bảng Màu Họa Sĩ Nhí", "cost": 115, "bg1": "#fdf2f8", "bg2": "#f9a8d4", "accent": "#e11d48"},
-                {"id": "encyclopedia_book", "tier": "stationery", "tierLabel": "Tri thức • Sách hay", "emoji": "📚", "name": "Tủ Sách Bách Khoa Tri Thức", "cost": 135, "bg1": "#fef9c3", "bg2": "#fde047", "accent": "#ca8a04"},
-                {"id": "graduation_cap", "tier": "stationery", "tierLabel": "Thành tích • Học giỏi", "emoji": "🎓", "name": "Mũ Cử Nhân Nhí Tài Năng", "cost": 250, "bg1": "#e0e7ff", "bg2": "#a5b4fc", "accent": "#3730a3"},
-                {"id": "scroll_diploma", "tier": "stationery", "tierLabel": "Vinh danh • Thư khen", "emoji": "📜", "name": "Chiếu Thư Vinh Danh", "cost": 280, "bg1": "#fef3c7", "bg2": "#fcd34d", "accent": "#b45309"},
-                {"id": "magnifier_glass", "tier": "stationery", "tierLabel": "Khám phá • Khoa học", "emoji": "🔍", "name": "Kính Lúp Thám Tử Nhí", "cost": 105, "bg1": "#e0f2fe", "bg2": "#7dd3fc", "accent": "#0284c7"},
-                {"id": "compass_direction", "tier": "stationery", "tierLabel": "Khám phá • Định hướng", "emoji": "🧭", "name": "La Bàn Nhà Thám Hiểm", "cost": 155, "bg1": "#ecfdf5", "bg2": "#6ee7b7", "accent": "#059669"},
-                {"id": "abacus_math", "tier": "stationery", "tierLabel": "Tư duy • Toán học", "emoji": "🧮", "name": "Bàn Tính Thần Tốc", "cost": 125, "bg1": "#f3e8ff", "bg2": "#c4b5fd", "accent": "#7c3aed"},
-                {"id": "crystal_prism", "tier": "stationery", "tierLabel": "Khoa học • Ánh sáng", "emoji": "🔮", "name": "Quả Cầu Pha Lê Kỳ Diệu", "cost": 340, "bg1": "#fae8ff", "bg2": "#e879f9", "accent": "#c026d3"},
-                {"id": "musical_guitar", "tier": "stationery", "tierLabel": "Nghệ thuật • Âm nhạc", "emoji": "🎸", "name": "Đàn Ghi-ta Giai Điệu Vui", "cost": 200, "bg1": "#ffedd5", "bg2": "#fb923c", "accent": "#ea580c"},
-                {"id": "magic_wand", "tier": "stationery", "tierLabel": "Sáng tạo • Phép màu", "emoji": "🪄", "name": "Cây Đũa Phép Sáng Tạo", "cost": 295, "bg1": "#ede9fe", "bg2": "#a78bfa", "accent": "#6d28d9"},
-                {"id": "school_backpack", "tier": "stationery", "tierLabel": "Hành trang • Đến trường", "emoji": "🎒", "name": "Ba Lô Siêu Anh Hùng", "cost": 175, "bg1": "#dbeafe", "bg2": "#60a5fa", "accent": "#1d4ed8"},
-                {"id": "puzzle_piece", "tier": "stationery", "tierLabel": "Tư duy • Lắp ghép", "emoji": "🧩", "name": "Mảnh Ghép Tư Duy Logic", "cost": 85, "bg1": "#dcfce7", "bg2": "#4ade80", "accent": "#15803d"},
-                {"id": "golden_crown", "tier": "perk", "tierLabel": "Vinh dự • Quán quân", "emoji": "👑", "name": "Vương Miện Vàng Quán Quân", "cost": 600, "bg1": "#fef9c3", "bg2": "#facc15", "accent": "#ca8a04"},
-                {"id": "gold_medal", "tier": "perk", "tierLabel": "Vinh dự • Huy chương", "emoji": "🥇", "name": "Huy Chương Vàng Xuất Sắc", "cost": 230, "bg1": "#fef3c7", "bg2": "#fbbf24", "accent": "#d97706"},
-                {"id": "rainbow_arc", "tier": "perk", "tierLabel": "Rực rỡ • Cầu vồng", "emoji": "🌈", "name": "Cầu Vồng Bảy Sắc Hạnh Phúc", "cost": 140, "bg1": "#e0f2fe", "bg2": "#fbcfe8", "accent": "#ec4899"},
-                {"id": "fireworks_fest", "tier": "perk", "tierLabel": "Ăn mừng • Pháo hoa", "emoji": "🎆", "name": "Màn Pháo Hoa Chúc Mừng", "cost": 270, "bg1": "#1e293b", "bg2": "#475569", "accent": "#f59e0b"},
-                {"id": "party_popper", "tier": "perk", "tierLabel": "Ăn mừng • Bùng nổ", "emoji": "🎉", "name": "Pháo Giấy Chiến Thắng", "cost": 65, "bg1": "#fff1f2", "bg2": "#fda4af", "accent": "#e11d48"},
-                {"id": "treasure_chest", "tier": "perk", "tierLabel": "Kho báu • Bí mật", "emoji": "🧰", "name": "Rương Kho Báu Tin Học", "cost": 390, "bg1": "#fef3c7", "bg2": "#f59e0b", "accent": "#b45309"},
-                {"id": "gem_diamond", "tier": "perk", "tierLabel": "Quý giá • Kim cương", "emoji": "💎", "name": "Viên Kim Cương Tri Thức", "cost": 500, "bg1": "#e0f2fe", "bg2": "#38bdf8", "accent": "#0284c7"},
-                {"id": "gift_box_red", "tier": "perk", "tierLabel": "Bất ngờ • Hộp quà", "emoji": "🎁", "name": "Hộp Quà Bí Mật Thầy Tặng", "cost": 115, "bg1": "#ffe4e6", "bg2": "#fb7185", "accent": "#be123c"},
-                {"id": "ice_cream_cone", "tier": "perk", "tierLabel": "Giải lao • Kem mát", "emoji": "🍨", "name": "Ly Kem Trái Cây Mát Lạnh", "cost": 50, "bg1": "#fce7f3", "bg2": "#f9a8d4", "accent": "#db2777"},
-                {"id": "birthday_cake", "tier": "perk", "tierLabel": "Liên hoan • Bánh ngọt", "emoji": "🎂", "name": "Bánh Kem Chúc Mừng Cấp Mới", "cost": 150, "bg1": "#fef3c7", "bg2": "#fed7aa", "accent": "#ea580c"},
-                {"id": "soccer_ball", "tier": "perk", "tierLabel": "Vận động • Thể thao", "emoji": "⚽", "name": "Quả Bóng Sân Cỏ Xanh", "cost": 130, "bg1": "#dcfce7", "bg2": "#86efac", "accent": "#16a34a"},
-                {"id": "lucky_clover", "tier": "perk", "tierLabel": "May mắn • Bốn lá", "emoji": "🍀", "name": "Cỏ Bốn Lá May Mắn", "cost": 95, "bg1": "#ecfdf5", "bg2": "#6ee7b7", "accent": "#059669"}
+                { id: 'tech_space_01', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🚀', name: 'Tên lửa Tin Học', cost: 550, bg1: '#fef9c3', bg2: '#fde047', accent: '#ca8a04' },
+                { id: 'tech_space_02', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🛸', name: 'Đĩa Bay Tương Lai', cost: 600, bg1: '#fce7f3', bg2: '#f9a8d4', accent: '#db2777' },
+                { id: 'tech_space_03', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🛰️', name: 'Vệ Tinh Tri Thức', cost: 650, bg1: '#fef3c7', bg2: '#fbbf24', accent: '#d97706' },
+                { id: 'tech_space_04', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🌌', name: 'Thiên Hà Sáng Tạo', cost: 700, bg1: '#dcfce7', bg2: '#86efac', accent: '#16a34a' },
+                { id: 'tech_space_05', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🪐', name: 'Hành Tinh Số', cost: 750, bg1: '#ccfbf1', bg2: '#5eead4', accent: '#0d9488' },
+                { id: 'tech_space_06', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🌙', name: 'Cúp Ánh Trăng', cost: 800, bg1: '#fef9c3', bg2: '#fde047', accent: '#ca8a04' },
+                { id: 'tech_space_07', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '☀️', name: 'Mặt Trời Rực Rỡ', cost: 850, bg1: '#fce7f3', bg2: '#f9a8d4', accent: '#db2777' },
+                { id: 'tech_space_08', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '⭐', name: 'Ngôi Sao Lập Trình', cost: 900, bg1: '#fef3c7', bg2: '#fbbf24', accent: '#d97706' },
+                { id: 'tech_space_09', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🌠', name: 'Sao Băng May Mắn', cost: 950, bg1: '#dcfce7', bg2: '#86efac', accent: '#16a34a' },
+                { id: 'tech_space_10', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '👨‍🚀', name: 'Phi Hành Gia Nhí', cost: 1000, bg1: '#ccfbf1', bg2: '#5eead4', accent: '#0d9488' },
+                { id: 'tech_space_11', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🤖', name: 'Rô-Bốt Thông Minh', cost: 1050, bg1: '#fef9c3', bg2: '#fde047', accent: '#ca8a04' },
+                { id: 'tech_space_12', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '💻', name: 'Laptop Siêu Tốc', cost: 1100, bg1: '#fce7f3', bg2: '#f9a8d4', accent: '#db2777' },
+                { id: 'tech_space_13', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '⌨️', name: 'Bàn Phím Vàng', cost: 1150, bg1: '#fef3c7', bg2: '#fbbf24', accent: '#d97706' },
+                { id: 'tech_space_14', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🖱️', name: 'Chuột Quang Thần Tốc', cost: 1200, bg1: '#dcfce7', bg2: '#86efac', accent: '#16a34a' },
+                { id: 'tech_space_15', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🖥️', name: 'Màn Hình 4K', cost: 1250, bg1: '#ccfbf1', bg2: '#5eead4', accent: '#0d9488' },
+                { id: 'tech_space_16', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '📱', name: 'Máy Tính Bảng Học Tập', cost: 1300, bg1: '#fef9c3', bg2: '#fde047', accent: '#ca8a04' },
+                { id: 'tech_space_17', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🎧', name: 'Tai Nghe Chuyên Gia', cost: 1350, bg1: '#fce7f3', bg2: '#f9a8d4', accent: '#db2777' },
+                { id: 'tech_space_18', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '📡', name: 'Trạm Kết Nối Số', cost: 1400, bg1: '#fef3c7', bg2: '#fbbf24', accent: '#d97706' },
+                { id: 'tech_space_19', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🔋', name: 'Pin Năng Lượng Xanh', cost: 1450, bg1: '#dcfce7', bg2: '#86efac', accent: '#16a34a' },
+                { id: 'tech_space_20', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '💾', name: 'Ổ Cứng Kỷ Niệm', cost: 1500, bg1: '#ccfbf1', bg2: '#5eead4', accent: '#0d9488' },
+                { id: 'tech_space_21', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🔭', name: 'Kính Thiên Văn Nhỏ', cost: 1550, bg1: '#fef9c3', bg2: '#fde047', accent: '#ca8a04' },
+                { id: 'tech_space_22', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '⚡', name: 'Tia Chớp Tốc Độ', cost: 1600, bg1: '#fce7f3', bg2: '#f9a8d4', accent: '#db2777' },
+                { id: 'tech_space_23', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🌐', name: 'Công Dân Toàn Cầu', cost: 1650, bg1: '#fef3c7', bg2: '#fbbf24', accent: '#d97706' },
+                { id: 'tech_space_24', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🕹️', name: 'Tay Cầm Điều Khiển', cost: 1700, bg1: '#dcfce7', bg2: '#86efac', accent: '#16a34a' },
+                { id: 'tech_space_25', tier: 'tech_space', tierLabel: 'Công nghệ & Vũ trụ • ≥500đ', emoji: '🧭', name: 'La Bàn Khám Phá', cost: 1750, bg1: '#ccfbf1', bg2: '#5eead4', accent: '#0d9488' },
+                { id: 'stationery_01', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '✏️', name: 'Bút Chì 2B Chuẩn', cost: 500, bg1: '#e0e7ff', bg2: '#a5b4fc', accent: '#4f46e5' },
+                { id: 'stationery_02', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '🖊️', name: 'Bút Mực Tím Mộng', cost: 550, bg1: '#f3e8ff', bg2: '#d8b4fe', accent: '#7c3aed' },
+                { id: 'stationery_03', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '🖍️', name: 'Hộp Sáp Màu 24', cost: 600, bg1: '#ffe4e6', bg2: '#fda4af', accent: '#e11d48' },
+                { id: 'stationery_04', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '🎨', name: 'Bảng Màu Họa Sĩ', cost: 650, bg1: '#e0f2fe', bg2: '#7dd3fc', accent: '#0284c7' },
+                { id: 'stationery_05', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '📓', name: 'Sổ Tay Ghi Nhớ', cost: 700, bg1: '#ffedd5', bg2: '#fdba74', accent: '#ea580c' },
+                { id: 'stationery_06', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '📚', name: 'Tủ Sách Tri Thức', cost: 750, bg1: '#e0e7ff', bg2: '#a5b4fc', accent: '#4f46e5' },
+                { id: 'stationery_07', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '📏', name: 'Thước Kẻ Thông Minh', cost: 800, bg1: '#f3e8ff', bg2: '#d8b4fe', accent: '#7c3aed' },
+                { id: 'stationery_08', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '📐', name: 'Bộ Ê-Ke Hình Học', cost: 850, bg1: '#ffe4e6', bg2: '#fda4af', accent: '#e11d48' },
+                { id: 'stationery_09', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '✂️', name: 'Kéo Thủ Công An Toàn', cost: 900, bg1: '#e0f2fe', bg2: '#7dd3fc', accent: '#0284c7' },
+                { id: 'stationery_10', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '📎', name: 'Kẹp Giấy Ngộ Nghĩnh', cost: 950, bg1: '#ffedd5', bg2: '#fdba74', accent: '#ea580c' },
+                { id: 'stationery_11', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '📌', name: 'Ghim Sao Đánh Dấu', cost: 1000, bg1: '#e0e7ff', bg2: '#a5b4fc', accent: '#4f46e5' },
+                { id: 'stationery_12', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '🧮', name: 'Bàn Tính Nhẩm Nhanh', cost: 1050, bg1: '#f3e8ff', bg2: '#d8b4fe', accent: '#7c3aed' },
+                { id: 'stationery_13', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '🎒', name: 'Ba Lô Tới Trường', cost: 1100, bg1: '#ffe4e6', bg2: '#fda4af', accent: '#e11d48' },
+                { id: 'stationery_14', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '💼', name: 'Cặp Học Sinh Chăm', cost: 1150, bg1: '#e0f2fe', bg2: '#7dd3fc', accent: '#0284c7' },
+                { id: 'stationery_15', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '🖌️', name: 'Cọ Vẽ Nét Đẹp', cost: 1200, bg1: '#ffedd5', bg2: '#fdba74', accent: '#ea580c' },
+                { id: 'stationery_16', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '🗒️', name: 'Block Giấy Nhớ', cost: 1250, bg1: '#e0e7ff', bg2: '#a5b4fc', accent: '#4f46e5' },
+                { id: 'stationery_17', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '🔖', name: 'Dấu Trang Xinh', cost: 1300, bg1: '#f3e8ff', bg2: '#d8b4fe', accent: '#7c3aed' },
+                { id: 'stationery_18', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '🧳', name: 'Vali Du Lịch Tri Thức', cost: 1350, bg1: '#ffe4e6', bg2: '#fda4af', accent: '#e11d48' },
+                { id: 'stationery_19', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '🖋️', name: 'Bút Máy Kim Cương', cost: 1400, bg1: '#e0f2fe', bg2: '#7dd3fc', accent: '#0284c7' },
+                { id: 'stationery_20', tier: 'stationery', tierLabel: 'Học cụ & Sáng tạo • ≥500đ', emoji: '🔦', name: 'Đèn Soi Kiến Thức', cost: 1450, bg1: '#ffedd5', bg2: '#fdba74', accent: '#ea580c' },
+                { id: 'perk_01', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🏅', name: 'Huy Chương Chăm Học', cost: 600, bg1: '#e0e7ff', bg2: '#a5b4fc', accent: '#4f46e5' },
+                { id: 'perk_02', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🥇', name: 'Huy Chương Vàng', cost: 650, bg1: '#f3e8ff', bg2: '#d8b4fe', accent: '#7c3aed' },
+                { id: 'perk_03', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🥈', name: 'Huy Chương Bạc', cost: 700, bg1: '#ffe4e6', bg2: '#fda4af', accent: '#e11d48' },
+                { id: 'perk_04', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🥉', name: 'Huy Chương Đồng', cost: 750, bg1: '#e0f2fe', bg2: '#7dd3fc', accent: '#0284c7' },
+                { id: 'perk_05', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🏆', name: 'Cúp Vàng Quán Quân', cost: 800, bg1: '#ffedd5', bg2: '#fdba74', accent: '#ea580c' },
+                { id: 'perk_06', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '👑', name: 'Vương Miện Trí Tuệ', cost: 850, bg1: '#e0e7ff', bg2: '#a5b4fc', accent: '#4f46e5' },
+                { id: 'perk_07', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🎖️', name: 'Huân Chương Gõ Chuẩn', cost: 900, bg1: '#f3e8ff', bg2: '#d8b4fe', accent: '#7c3aed' },
+                { id: 'perk_08', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🎗️', name: 'Ruy Băng Vinh Danh', cost: 950, bg1: '#ffe4e6', bg2: '#fda4af', accent: '#e11d48' },
+                { id: 'perk_09', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '📜', name: 'Giấy Khen Đặc Biệt', cost: 1000, bg1: '#e0f2fe', bg2: '#7dd3fc', accent: '#0284c7' },
+                { id: 'perk_10', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🎁', name: 'Hộp Quà Bí Mật', cost: 1050, bg1: '#ffedd5', bg2: '#fdba74', accent: '#ea580c' },
+                { id: 'perk_11', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🎀', name: 'Gói Quà Thầy Tặng', cost: 1100, bg1: '#e0e7ff', bg2: '#a5b4fc', accent: '#4f46e5' },
+                { id: 'perk_12', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🎈', name: 'Bóng Bay Chúc Mừng', cost: 1150, bg1: '#f3e8ff', bg2: '#d8b4fe', accent: '#7c3aed' },
+                { id: 'perk_13', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🎉', name: 'Lễ Hội Chiến Thắng', cost: 1200, bg1: '#ffe4e6', bg2: '#fda4af', accent: '#e11d48' },
+                { id: 'perk_14', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🎊', name: 'Khoảnh Khắc Vinh Quang', cost: 1250, bg1: '#e0f2fe', bg2: '#7dd3fc', accent: '#0284c7' },
+                { id: 'perk_15', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '💎', name: 'Viên Kim Cương Số', cost: 1300, bg1: '#ffedd5', bg2: '#fdba74', accent: '#ea580c' },
+                { id: 'perk_16', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🪙', name: 'Đồng Xu May Mắn', cost: 1350, bg1: '#e0e7ff', bg2: '#a5b4fc', accent: '#4f46e5' },
+                { id: 'perk_17', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🏵️', name: 'Hoa Sen Tặng Em', cost: 1400, bg1: '#f3e8ff', bg2: '#d8b4fe', accent: '#7c3aed' },
+                { id: 'perk_18', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🏮', name: 'Đèn Lồng Tri Ân', cost: 1450, bg1: '#ffe4e6', bg2: '#fda4af', accent: '#e11d48' },
+                { id: 'perk_19', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🔔', name: 'Chuông Vàng Vang Xa', cost: 1500, bg1: '#e0f2fe', bg2: '#7dd3fc', accent: '#0284c7' },
+                { id: 'perk_20', tier: 'perk', tierLabel: 'Quà & Vinh dự • ≥500đ', emoji: '🌟', name: 'Ngôi Sao Danh Dự', cost: 1550, bg1: '#ffedd5', bg2: '#fdba74', accent: '#ea580c' },
+                { id: 'pet_01', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐣', name: 'Cúp Gà Con Xinh', cost: 500, bg1: '#e0e7ff', bg2: '#a5b4fc', accent: '#4f46e5' },
+                { id: 'pet_02', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐶', name: 'Cúp Cún Con Ngoan', cost: 550, bg1: '#f3e8ff', bg2: '#d8b4fe', accent: '#7c3aed' },
+                { id: 'pet_03', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐱', name: 'Cúp Mèo Con Nhanh Nhẹn', cost: 600, bg1: '#ffe4e6', bg2: '#fda4af', accent: '#e11d48' },
+                { id: 'pet_04', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐹', name: 'Cúp Hamster Đáng Yêu', cost: 650, bg1: '#e0f2fe', bg2: '#7dd3fc', accent: '#0284c7' },
+                { id: 'pet_05', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐰', name: 'Cúp Thỏ Ngọc', cost: 700, bg1: '#ffedd5', bg2: '#fdba74', accent: '#ea580c' },
+                { id: 'pet_06', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐦', name: 'Cúp Chim Hót', cost: 750, bg1: '#e0e7ff', bg2: '#a5b4fc', accent: '#4f46e5' },
+                { id: 'pet_07', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐢', name: 'Cúp Rùa Kiên Nhẫn', cost: 800, bg1: '#f3e8ff', bg2: '#d8b4fe', accent: '#7c3aed' },
+                { id: 'pet_08', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐠', name: 'Cúp Cá Vàng', cost: 850, bg1: '#ffe4e6', bg2: '#fda4af', accent: '#e11d48' },
+                { id: 'pet_09', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🦔', name: 'Cúp Nhím Xinh', cost: 900, bg1: '#e0f2fe', bg2: '#7dd3fc', accent: '#0284c7' },
+                { id: 'pet_10', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐿️', name: 'Cúp Sóc Nhanh Trí', cost: 950, bg1: '#ffedd5', bg2: '#fdba74', accent: '#ea580c' },
+                { id: 'pet_11', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐥', name: 'Cúp Vịt Vàng', cost: 1000, bg1: '#e0e7ff', bg2: '#a5b4fc', accent: '#4f46e5' },
+                { id: 'pet_12', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐩', name: 'Cúp Cún Bông', cost: 1050, bg1: '#f3e8ff', bg2: '#d8b4fe', accent: '#7c3aed' },
+                { id: 'pet_13', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐇', name: 'Cúp Thỏ Chạy Thi', cost: 1100, bg1: '#ffe4e6', bg2: '#fda4af', accent: '#e11d48' },
+                { id: 'pet_14', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐤', name: 'Cúp Gà Mái Tơ', cost: 1150, bg1: '#e0f2fe', bg2: '#7dd3fc', accent: '#0284c7' },
+                { id: 'pet_15', tier: 'pet', tierLabel: 'Thú nhỏ • ≥500đ', emoji: '🐝', name: 'Cúp Ong Chăm Chỉ', cost: 1200, bg1: '#ffedd5', bg2: '#fdba74', accent: '#ea580c' },
+                { id: 'predator_01', tier: 'predator', tierLabel: 'Sư tử & Cọp • ≥500đ', emoji: '🦁', name: 'Cúp Sư Tử Dũng Sĩ', cost: 750, bg1: '#fef9c3', bg2: '#fde047', accent: '#ca8a04' },
+                { id: 'predator_02', tier: 'predator', tierLabel: 'Sư tử & Cọp • ≥500đ', emoji: '🐯', name: 'Cúp Hổ Cọp Bản Lĩnh', cost: 800, bg1: '#fce7f3', bg2: '#f9a8d4', accent: '#db2777' },
+                { id: 'predator_03', tier: 'predator', tierLabel: 'Sư tử & Cọp • ≥500đ', emoji: '🐆', name: 'Cúp Báo Tốc Độ', cost: 850, bg1: '#fef3c7', bg2: '#fbbf24', accent: '#d97706' },
+                { id: 'predator_04', tier: 'predator', tierLabel: 'Sư tử & Cọp • ≥500đ', emoji: '🐺', name: 'Cúp Sói Bầy Đàn', cost: 900, bg1: '#dcfce7', bg2: '#86efac', accent: '#16a34a' },
+                { id: 'predator_05', tier: 'predator', tierLabel: 'Sư tử & Cọp • ≥500đ', emoji: '🦅', name: 'Cúp Đại Bàng Tung Cánh', cost: 950, bg1: '#ccfbf1', bg2: '#5eead4', accent: '#0d9488' },
+                { id: 'predator_06', tier: 'predator', tierLabel: 'Sư tử & Cọp • ≥500đ', emoji: '🦈', name: 'Cúp Cá Mập Đại Dương', cost: 1000, bg1: '#fef9c3', bg2: '#fde047', accent: '#ca8a04' },
+                { id: 'predator_07', tier: 'predator', tierLabel: 'Sư tử & Cọp • ≥500đ', emoji: '🐊', name: 'Cúp Cá Sấu Mạnh Mẽ', cost: 1050, bg1: '#fce7f3', bg2: '#f9a8d4', accent: '#db2777' },
+                { id: 'predator_08', tier: 'predator', tierLabel: 'Sư tử & Cọp • ≥500đ', emoji: '🦉', name: 'Cúp Cú Thông Thái', cost: 1100, bg1: '#fef3c7', bg2: '#fbbf24', accent: '#d97706' },
+                { id: 'predator_09', tier: 'predator', tierLabel: 'Sư tử & Cọp • ≥500đ', emoji: '🐻', name: 'Cúp Gấu Dũng Cảm', cost: 1150, bg1: '#dcfce7', bg2: '#86efac', accent: '#16a34a' },
+                { id: 'predator_10', tier: 'predator', tierLabel: 'Sư tử & Cọp • ≥500đ', emoji: '🦊', name: 'Cúp Cáo Tinh Khôn', cost: 1200, bg1: '#ccfbf1', bg2: '#5eead4', accent: '#0d9488' },
+                { id: 'mythic_01', tier: 'mythic', tierLabel: 'Voi, Khủng long & Kỳ lân • ≥500đ', emoji: '🐘', name: 'Cúp Voi Vàng Uy Quyền', cost: 950, bg1: '#fef9c3', bg2: '#fde047', accent: '#ca8a04' },
+                { id: 'mythic_02', tier: 'mythic', tierLabel: 'Voi, Khủng long & Kỳ lân • ≥500đ', emoji: '🦖', name: 'Cúp Khủng Long Bạo Chúa', cost: 1000, bg1: '#fce7f3', bg2: '#f9a8d4', accent: '#db2777' },
+                { id: 'mythic_03', tier: 'mythic', tierLabel: 'Voi, Khủng long & Kỳ lân • ≥500đ', emoji: '🦄', name: 'Cúp Kỳ Lân Cầu Vồng', cost: 1050, bg1: '#fef3c7', bg2: '#fbbf24', accent: '#d97706' },
+                { id: 'mythic_04', tier: 'mythic', tierLabel: 'Voi, Khủng long & Kỳ lân • ≥500đ', emoji: '🐉', name: 'Cúp Rồng Vàng Thăng Hoa', cost: 1100, bg1: '#dcfce7', bg2: '#86efac', accent: '#16a34a' },
+                { id: 'mythic_05', tier: 'mythic', tierLabel: 'Voi, Khủng long & Kỳ lân • ≥500đ', emoji: '🦕', name: 'Cúp Khủng Long Hiền', cost: 1150, bg1: '#ccfbf1', bg2: '#5eead4', accent: '#0d9488' },
+                { id: 'mythic_06', tier: 'mythic', tierLabel: 'Voi, Khủng long & Kỳ lân • ≥500đ', emoji: '🦣', name: 'Cúp Ma-Mút Huyền Thoại', cost: 1200, bg1: '#fef9c3', bg2: '#fde047', accent: '#ca8a04' },
+                { id: 'mythic_07', tier: 'mythic', tierLabel: 'Voi, Khủng long & Kỳ lân • ≥500đ', emoji: '🐲', name: 'Cúp Rồng Lửa Tin Học', cost: 1250, bg1: '#fce7f3', bg2: '#f9a8d4', accent: '#db2777' },
+                { id: 'mythic_08', tier: 'mythic', tierLabel: 'Voi, Khủng long & Kỳ lân • ≥500đ', emoji: '🦚', name: 'Cúp Chim Công Rực Rỡ', cost: 1300, bg1: '#fef3c7', bg2: '#fbbf24', accent: '#d97706' },
+                { id: 'mythic_09', tier: 'mythic', tierLabel: 'Voi, Khủng long & Kỳ lân • ≥500đ', emoji: '🦢', name: 'Cúp Thiên Nga Trắng', cost: 1350, bg1: '#dcfce7', bg2: '#86efac', accent: '#16a34a' },
+                { id: 'mythic_10', tier: 'mythic', tierLabel: 'Voi, Khủng long & Kỳ lân • ≥500đ', emoji: '🦩', name: 'Cúp Hồng Hạc', cost: 1400, bg1: '#ccfbf1', bg2: '#5eead4', accent: '#0d9488' }
             ];
 
             function getLevelCompletionBonusPoints(levelNum) {
@@ -9506,7 +9574,7 @@
                     runWithYtGate('Mưa Chữ Luyện Gõ', function () {
                         clearMouseLoops();
                         showScreen('screen-typing');
-                        initTypingLevel(typingState.level);
+                        initTypingLevel(1);
                     });
                 });
 
@@ -9514,7 +9582,7 @@
                     runWithYtGate('Luyện Kỹ Năng Chuột', function () {
                         stopTypingLoops();
                         showScreen('screen-mouse');
-                        startMouseMode(mouseState.mode);
+                        startMouseMode(mouseState.mode, 1);
                     });
                 });
 
@@ -9523,7 +9591,7 @@
                         stopTypingLoops();
                         clearMouseLoops();
                         showScreen('screen-explore');
-                        startExploreMode(exploreState.mode);
+                        startExploreMode(exploreState.mode, 1);
                     });
                 });
 
@@ -9532,7 +9600,7 @@
                         stopTypingLoops();
                         clearMouseLoops();
                         showScreen('screen-logic');
-                        startLogicMode(logicState.mode);
+                        startLogicMode(logicState.mode, 1);
                     });
                 });
 
@@ -9541,7 +9609,7 @@
                         stopTypingLoops();
                         clearMouseLoops();
                         showScreen('screen-office');
-                        startOfficeMode(officeState.mode);
+                        startOfficeMode(officeState.mode, 1);
                     });
                 });
 
@@ -9550,7 +9618,7 @@
                         stopTypingLoops();
                         clearMouseLoops();
                         showScreen('screen-ai');
-                        startAiMode(aiState.mode);
+                        startAiMode(aiState.mode, 1);
                     });
                 });
 
@@ -9559,7 +9627,7 @@
                         stopTypingLoops();
                         clearMouseLoops();
                         showScreen('screen-digcomp');
-                        startDigcompMode(digcompState.mode);
+                        startDigcompMode(digcompState.mode, 1);
                     });
                 });
 
@@ -9568,7 +9636,7 @@
                         stopTypingLoops();
                         clearMouseLoops();
                         showScreen('screen-aistudio');
-                        startAiStudioMode(aistudioState.mode);
+                        startAiStudioMode(aistudioState.mode, 1);
                     });
                 });
 
@@ -10205,6 +10273,26 @@
             }
             window.addEventListener('pagehide', signOutOnPageExit);
             window.addEventListener('beforeunload', signOutOnPageExit);
+
+            
+            /* ==================== ĐỒNG HỒ THỜI GIAN THỰC ==================== */
+            function startLiveRealtimeClock() {
+                function tickClock() {
+                    var el = byId('val-live-clock');
+                    if (!el) return;
+                    var now = new Date();
+                    var hh = String(now.getHours()).padStart(2, '0');
+                    var mm = String(now.getMinutes()).padStart(2, '0');
+                    var ss = String(now.getSeconds()).padStart(2, '0');
+                    var dd = String(now.getDate()).padStart(2, '0');
+                    var mo = String(now.getMonth() + 1).padStart(2, '0');
+                    var yyyy = now.getFullYear();
+                    el.textContent = hh + ':' + mm + ':' + ss + ' • ' + dd + '/' + mo + '/' + yyyy;
+                }
+                tickClock();
+                setInterval(tickClock, 1000);
+            }
+            startLiveRealtimeClock();
 
             if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', bootApp);
